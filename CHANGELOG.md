@@ -42,4 +42,11 @@ All notable changes during the storefront redesign and Shopify-readiness upgrade
 - Updated `src/lib/supabase.ts` to read strictly from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (removed hardcoded fallback URL/key).
 - Added per-page SEO (`src/components/Seo.tsx`) and route-level code splitting (`React.lazy` + `Suspense`) in `src/App.tsx`.
 
+## Phase 5 — Shopify-Ready Architecture
+- Added `src/services/shopify/` (`types.ts`, `client.ts`, `queries.ts`, `cart.ts`, `mappers.ts`, `index.ts`) implementing Storefront GraphQL queries (`getProducts`, `getProductByHandle`, `getCollections`) and cart mutations (`cartCreate`, `cartLinesAdd`, `cartLinesUpdate`, `cartLinesRemove`, `getCart`) with `AbortController` timeouts and typed error mapping (`ShopifyClientError`).
+- Added `src/context/CommerceContext.tsx` (`CommerceProvider` + `useCommerce`) and updated `CartContext.tsx`, `CartDrawer.tsx`, `Cart.tsx`, `Home.tsx`, `Shop.tsx`, `ProductDetails.tsx`, and `QuickSearchModal.tsx` to support `VITE_COMMERCE_PROVIDER=local|shopify` (default `local`, with clear configuration error states when `shopify` is selected without public env vars).
+- Updated `.env.example` with `VITE_COMMERCE_PROVIDER`, `VITE_SHOPIFY_STORE_DOMAIN`, `VITE_SHOPIFY_STOREFRONT_TOKEN`, and `VITE_SHOPIFY_API_VERSION`.
+- Added `SHOPIFY_SETUP.md` documenting store setup, 4-product variant mapping, Storefront scopes, custom checkout CSP edits, test order verification, and safe retirement checklist for interim Razorpay/Supabase order code.
+
+
 

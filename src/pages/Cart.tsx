@@ -22,6 +22,8 @@ export const Cart: React.FC = () => {
     freeShippingThreshold,
     total,
     totalItemsCount,
+    checkoutUrl,
+    cartError,
   } = useCart();
 
   const navigate = useNavigate();
@@ -56,6 +58,12 @@ export const Cart: React.FC = () => {
           Continue Shopping
         </Link>
       </div>
+
+      {cartError && (
+        <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-xl p-4 text-xs text-brand-ivory">
+          {cartError}
+        </div>
+      )}
 
       {cart.length === 0 ? (
         <div className="py-20 text-center bg-brand-card border border-brand-gold/30 rounded-xl p-8 space-y-4">
@@ -276,7 +284,13 @@ export const Cart: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => navigate('/checkout')}
+              onClick={() => {
+                if (checkoutUrl) {
+                  window.location.assign(checkoutUrl);
+                } else {
+                  navigate('/checkout');
+                }
+              }}
               className="w-full bennyz-btn-primary py-3.5"
             >
               <span>Proceed to Checkout</span>

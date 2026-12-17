@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PRODUCTS } from '../data/products';
+import { useCommerce } from '../context/CommerceContext';
 import { ProductCard } from '../components/ProductCard';
 import { CollectionKey } from '../types';
 import { SlidersHorizontal, X, RotateCcw, Search } from 'lucide-react';
@@ -9,6 +9,7 @@ import { Seo } from '../components/Seo';
 const COLLECTIONS_LIST: CollectionKey[] = ['PREMIUM', 'SOFT', 'VINTAGE', 'OLD SCHOOL'];
 
 export const Shop: React.FC = () => {
+  const { products, loading: productsLoading, error: productsError, configError } = useCommerce();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawCollection = searchParams.get('collection')?.toUpperCase() as CollectionKey | undefined;
@@ -33,11 +34,11 @@ export const Shop: React.FC = () => {
 
   const availableColors = useMemo(() => {
     const map = new Map<string, string>();
-    PRODUCTS.forEach((p) => {
+    products.forEach((p) => {
       p.colors.forEach((c) => map.set(c.name, c.hex));
     });
     return Array.from(map.entries()).map(([name, hex]) => ({ name, hex }));
-  }, []);
+  }, [products]);
 
   const toggleCollection = (col: CollectionKey) => {
     setSelectedCollections((prev) =>
@@ -68,7 +69,7 @@ export const Shop: React.FC = () => {
   const filteredProducts = useMemo(() => {
     const cleanSearch = searchQuery.trim().toLowerCase();
 
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       if (filterParam === 'new' && !product.isNewArrival) return false;
       if (filterParam === 'bestsellers' && !product.isBestseller) return false;
 
@@ -97,7 +98,7 @@ export const Shop: React.FC = () => {
       if (sortBy === 'newest') return (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
       return 0;
     });
-  }, [selectedCollections, selectedColors, searchQuery, sortBy, filterParam]);
+  }, [products, selectedCollections, selectedColors, searchQuery, sortBy, filterParam]);
 
   const pageHeading = collectionParam
     ? `${collectionParam} Collection`
@@ -279,7 +280,20 @@ export const Shop: React.FC = () => {
         </aside>
 
         <div className="lg:col-span-9">
-          {filteredProducts.length === 0 ? (
+          {configError || productsError ? (
+            <div className="text-center py-16 bg-brand-card border border-brand-burgundy rounded-xl p-8 space-y-2">
+              <h3 className="font-display text-2xl font-semibold text-brand-ivory">
+                Storefront Configuration Needed
+              </h3>
+              <p className="text-xs text-brand-muted max-w-md mx-auto">
+                {configError || productsError}
+              </p>
+            </div>
+          ) : productsLoading ? (
+            <div className="text-center py-20 text-xs font-mono uppercase tracking-[0.18em] text-brand-gold">
+              Loading BENNYZ catalogue...
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="text-center py-20 bg-brand-card border border-brand-gold/25 rounded-xl p-8 space-y-4">
               <h3 className="font-display text-2xl font-semibold text-brand-ivory">
                 No matching tees found

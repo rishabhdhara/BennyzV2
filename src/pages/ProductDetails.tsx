@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { PRODUCTS } from '../data/products';
+import { useCommerce } from '../context/CommerceContext';
 import { isPlaceholderValue } from '../data/siteConfig';
 import { ProductColor, ProductSize } from '../types';
 import { formatPrice } from '../utils/formatters';
@@ -18,7 +18,9 @@ export const ProductDetails: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
 
-  const product = PRODUCTS.find((p) => p.slug === slug || p.id === slug);
+  const { products, loading: commerceLoading, error: commerceError, configError } = useCommerce();
+
+  const product = products.find((p) => p.slug === slug || p.id === slug);
 
   const imagesList = useMemo(() => {
     if (!product) return [];
@@ -77,6 +79,23 @@ export const ProductDetails: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isZoomOpen, imagesList.length]);
 
+  if (configError || commerceError) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-3">
+        <h1 className="font-display text-3xl font-semibold text-brand-ivory">Unable to Load Product</h1>
+        <p className="text-xs text-brand-muted">{configError || commerceError}</p>
+      </div>
+    );
+  }
+
+  if (commerceLoading) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-24 text-center text-xs font-mono uppercase tracking-[0.18em] text-brand-gold">
+        Loading piece...
+      </div>
+    );
+  }
+
   if (!product) {
     return <NotFound />;
   }
@@ -131,7 +150,7 @@ export const ProductDetails: React.FC = () => {
     }
   };
 
-  const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id);
+  const relatedProducts = products.filter((p) => p.id !== product.id);
 
   // Only display garment specification rows that have confirmed (non-placeholder) values
   const confirmedSpecs = [

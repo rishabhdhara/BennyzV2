@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
+import { CommerceProvider } from './context/CommerceContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -43,8 +44,9 @@ export const App: React.FC = () => {
 
   return (
     <AuthProvider>
-      <CartProvider>
-        <Router>
+      <CommerceProvider>
+        <CartProvider>
+          <Router>
           <ScrollToTop />
           <div className="min-h-screen flex flex-col bg-brand-bg text-brand-ivory selection:bg-brand-gold selection:text-brand-bg">
             <Header onOpenSearch={() => setIsSearchOpen(true)} />
@@ -88,7 +90,8 @@ export const App: React.FC = () => {
             <Footer />
           </div>
         </Router>
-      </CartProvider>
+        </CartProvider>
+      </CommerceProvider>
     </AuthProvider>
   );
 };

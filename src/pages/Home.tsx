@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { PRODUCTS, COLLECTION_CARDS, LOOKBOOK_LOOKS } from '../data/products';
+import { COLLECTION_CARDS, LOOKBOOK_LOOKS } from '../data/products';
+import { useCommerce } from '../context/CommerceContext';
 import { ProductCard } from '../components/ProductCard';
 import { BRAND_CONFIG } from '../data/siteConfig';
 import { BennyzLogo } from '../components/BennyzLogo';
@@ -9,8 +10,9 @@ import { ArchCard, BotanicalClockFiligree, FourPointStar, OrnateDivider } from '
 import { Seo } from '../components/Seo';
 
 export const Home: React.FC = () => {
-  const newArrivals = PRODUCTS.filter((p) => p.isNewArrival).slice(0, 4);
-  const bestsellers = PRODUCTS.filter((p) => p.isBestseller).slice(0, 4);
+  const { products, loading: productsLoading, error: productsError, configError } = useCommerce();
+  const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 4);
+  const bestsellers = products.filter((p) => p.isBestseller).slice(0, 4);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -230,11 +232,25 @@ export const Home: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-6">
-          {newArrivals.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {configError || productsError ? (
+          <div className="p-6 bg-brand-card border border-brand-burgundy rounded-xl text-xs text-brand-ivory">
+            {configError || productsError}
+          </div>
+        ) : productsLoading ? (
+          <div className="py-12 text-center text-xs font-mono uppercase tracking-[0.18em] text-brand-gold">
+            Loading collection...
+          </div>
+        ) : newArrivals.length === 0 ? (
+          <div className="py-10 text-center text-xs text-brand-muted">
+            No products available yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-6">
+            {newArrivals.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 4. BEST SELLERS */}

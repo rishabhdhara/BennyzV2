@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X, ArrowRight } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import { useCommerce } from '../context/CommerceContext';
 import { Product } from '../types';
 import { formatPrice } from '../utils/formatters';
 
@@ -11,6 +11,7 @@ interface QuickSearchModalProps {
 }
 
 export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({ isOpen, onClose }) => {
+  const { products, loading, error, configError } = useCommerce();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Product[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -33,7 +34,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({ isOpen, onCl
     }
 
     const clean = query.toLowerCase().trim();
-    const matched = PRODUCTS.filter((p) => {
+    const matched = products.filter((p) => {
       const matchName = p.name.toLowerCase().includes(clean);
       const matchDesc = p.description.toLowerCase().includes(clean);
       const matchCollection = p.collection.toLowerCase().includes(clean);
@@ -43,7 +44,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({ isOpen, onCl
     });
 
     setResults(matched);
-  }, [query]);
+  }, [query, products]);
 
   if (!isOpen) return null;
 
@@ -108,7 +109,15 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({ isOpen, onCl
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-4 sm:p-6">
-          {query.trim() === '' ? (
+          {configError || error ? (
+            <div className="text-center py-8 text-xs text-rose-300">
+              {configError || error}
+            </div>
+          ) : loading ? (
+            <div className="text-center py-8 text-xs font-mono uppercase tracking-[0.16em] text-brand-gold">
+              Loading catalogue...
+            </div>
+          ) : query.trim() === '' ? (
             <div className="text-center py-8 text-brand-muted space-y-3">
               <p className="text-xs font-mono uppercase tracking-[0.16em] text-brand-ivory">
                 Browse BENNYZ Collections

@@ -22,6 +22,9 @@ export const CartDrawer: React.FC = () => {
     freeShippingThreshold,
     total,
     totalItemsCount,
+    checkoutUrl,
+    cartLoading,
+    cartError,
   } = useCart();
 
   const navigate = useNavigate();
@@ -40,6 +43,10 @@ export const CartDrawer: React.FC = () => {
 
   const handleCheckoutClick = () => {
     setIsCartDrawerOpen(false);
+    if (checkoutUrl) {
+      window.location.assign(checkoutUrl);
+      return;
+    }
     navigate('/checkout');
   };
 
@@ -99,7 +106,16 @@ export const CartDrawer: React.FC = () => {
 
           {/* Cart Items */}
           <div className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-brand-border">
-            {cart.length === 0 ? (
+            {cartError && (
+              <div className="mb-3 p-3 bg-brand-burgundy/45 border border-brand-burgundy rounded text-xs text-brand-ivory">
+                {cartError}
+              </div>
+            )}
+            {cartLoading ? (
+              <div className="py-16 text-center text-xs font-mono uppercase tracking-[0.16em] text-brand-gold">
+                Updating bag...
+              </div>
+            ) : cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-16 space-y-4">
                 <ShoppingBag className="w-8 h-8 stroke-[1.2] text-brand-gold" />
                 <div className="space-y-1">
