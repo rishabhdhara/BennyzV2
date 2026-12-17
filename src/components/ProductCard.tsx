@@ -4,17 +4,18 @@ import { Product, ProductSize, ProductColor } from '../types';
 import { formatPrice } from '../utils/formatters';
 import { useCart } from '../context/CartContext';
 import { Check, RotateCw } from 'lucide-react';
+import { ArchCard } from './BrandOrnaments';
 
 interface ProductCardProps {
   product: Product;
+  priorityImage?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, priorityImage = false }) => {
   const { addToCart } = useCart();
   const [isCardHovered, setIsCardHovered] = useState(false);
   const [isImageHovered, setIsImageHovered] = useState(false);
   const [isMobileBackView, setIsMobileBackView] = useState(false);
-  const [backImageError, setBackImageError] = useState(false);
   const [selectedColor, setSelectedColor] = useState<ProductColor>(product.defaultColor);
   const [quickAddSuccess, setQuickAddSuccess] = useState(false);
 
@@ -23,9 +24,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const lastTouchTimeRef = useRef(0);
 
   const hasBackImage = Boolean(
-    product.images.backImage &&
-      product.images.backImage !== product.images.frontImage &&
-      !backImageError
+    product.images.back?.src && product.images.back.src !== product.images.front.src
   );
 
   const showBackImage = hasBackImage && (isImageHovered || isMobileBackView);
@@ -99,119 +98,114 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         setIsImageHovered(false);
       }}
     >
-      {/* Fixed 3:4 Image Container */}
-      <div
-        className="relative aspect-[3/4] w-full overflow-hidden bg-brand-obsidian border border-brand-gold/20 group-hover:border-brand-gold/55 transition-colors"
-        onMouseEnter={handleImageMouseEnter}
-        onMouseLeave={handleImageMouseLeave}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        <Link
-          to={`/product/${product.slug}`}
-          onClick={handleImageLinkClick}
-          className="block relative w-full h-full"
-          aria-label={`View ${product.name}`}
+      <ArchCard>
+        {/* Fixed 3:4 Image Container */}
+        <div
+          className="relative aspect-[3/4] w-full overflow-hidden bg-brand-bg-2"
+          onMouseEnter={handleImageMouseEnter}
+          onMouseLeave={handleImageMouseLeave}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
-          {/* Default Front Image */}
-          <img
-            src={product.images.frontImage}
-            alt={`${product.name} — front view`}
-            loading="eager"
-            className={`absolute inset-0 w-full h-full object-cover object-[center_15%] transition-opacity duration-500 ease-in-out will-change-[opacity] ${
-              showBackImage ? 'opacity-0' : 'opacity-100'
-            }`}
-          />
-
-          {/* Back Image */}
-          {hasBackImage && (
+          <Link
+            to={`/product/${product.slug}`}
+            onClick={handleImageLinkClick}
+            className="block relative w-full h-full"
+            aria-label={`View ${product.name}`}
+          >
             <img
-              src={product.images.backImage}
-              alt={`${product.name} — back view`}
-              loading="eager"
-              onError={() => setBackImageError(true)}
-              className={`absolute inset-0 w-full h-full object-cover object-[center_15%] transition-opacity duration-500 ease-in-out will-change-[opacity] ${
-                showBackImage ? 'opacity-100' : 'opacity-0'
+              src={product.images.front.src}
+              alt={product.images.front.alt}
+              width={product.images.front.width}
+              height={product.images.front.height}
+              loading={priorityImage ? 'eager' : 'lazy'}
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ease-in-out ${
+                showBackImage ? 'opacity-0' : 'opacity-100'
               }`}
             />
-          )}
-        </Link>
 
-        {/* Minimal Single Corner Tag (New only, keeping photography unobstructed) */}
-        {product.isNewArrival && (
-          <span className="absolute top-2.5 left-2.5 z-10 pointer-events-none bg-brand-oxblood text-brand-ivory text-[9px] font-mono tracking-[0.16em] uppercase px-2 py-0.5 border border-brand-gold/40">
-            NEW
+            {hasBackImage && (
+              <img
+                src={product.images.back.src}
+                alt={product.images.back.alt}
+                width={product.images.back.width}
+                height={product.images.back.height}
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ease-in-out ${
+                  showBackImage ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            )}
+          </Link>
+
+          {/* Collection Tag */}
+          <span className="absolute top-3.5 left-3.5 z-10 pointer-events-none bg-brand-bg/90 text-brand-gold text-[9px] font-mono tracking-[0.18em] uppercase px-2.5 py-0.5 border border-brand-gold/40 rounded-full">
+            {product.releaseTag}
           </span>
-        )}
 
-        {/* Mobile / Touch Back Toggle Pill & Desktop Hover Micro-Label */}
-        {hasBackImage && (
-          <>
-            <button
-              type="button"
-              onClick={handleToggleMobileView}
-              className="lg:hidden absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 bg-brand-obsidian/90 text-brand-ivory border border-brand-gold/35 px-2 py-1 text-[9px] font-mono uppercase tracking-[0.12em] hover:bg-brand-gold hover:text-brand-obsidian transition-colors"
-              aria-label={isMobileBackView ? 'Show front view' : 'Show back view'}
-              aria-pressed={isMobileBackView}
-            >
-              <RotateCw className="w-2.5 h-2.5" />
-              <span>{isMobileBackView ? 'Front' : 'Back'}</span>
-            </button>
+          {/* Mobile / Touch Back Toggle Pill & Desktop Hover Micro-Label */}
+          {hasBackImage && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleMobileView}
+                className="lg:hidden absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1 bg-brand-bg/90 text-brand-ivory border border-brand-gold/40 px-2.5 py-1 text-[9px] font-mono uppercase tracking-[0.12em] rounded-full hover:bg-brand-gold hover:text-brand-bg transition-colors"
+                aria-label={isMobileBackView ? 'Show front view' : 'Show back view'}
+                aria-pressed={isMobileBackView}
+              >
+                <RotateCw className="w-2.5 h-2.5" />
+                <span>{isMobileBackView ? 'Front' : 'Back'}</span>
+              </button>
 
-            <span
-              className={`hidden lg:inline-block absolute top-2.5 right-2.5 z-10 pointer-events-none px-2 py-0.5 text-[9px] font-mono uppercase tracking-[0.14em] border transition-opacity duration-300 ${
-                showBackImage
-                  ? 'opacity-100 bg-brand-gold text-brand-obsidian border-brand-gold'
-                  : 'opacity-0 bg-brand-obsidian/90 text-brand-ivory border-brand-gold/30'
-              }`}
-            >
-              Back
-            </span>
-          </>
-        )}
+              <span
+                className={`hidden lg:inline-block absolute top-3.5 right-3.5 z-10 pointer-events-none px-2.5 py-0.5 text-[9px] font-mono uppercase tracking-[0.14em] border rounded-full transition-opacity duration-300 ${
+                  showBackImage
+                    ? 'opacity-100 bg-brand-gold text-brand-bg border-brand-gold'
+                    : 'opacity-0 bg-brand-bg/90 text-brand-ivory border-brand-gold/30'
+                }`}
+              >
+                Back
+              </span>
+            </>
+          )}
 
-        {/* Slim Quick Size Strip on Desktop Hover */}
-        <div
-          className={`hidden lg:block absolute inset-x-0 bottom-0 bg-brand-obsidian/95 border-t border-brand-gold/30 px-2.5 py-2 transition-all duration-300 z-20 ${
-            isCardHovered ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
-          }`}
-        >
-          {quickAddSuccess ? (
-            <div className="flex items-center justify-center gap-1.5 py-1 text-[11px] font-medium text-brand-gold">
-              <Check className="w-3.5 h-3.5 text-brand-gold" />
-              <span>Added to Bag</span>
-            </div>
-          ) : (
-            <div className="grid grid-cols-6 gap-1">
-              {product.availableSizes.map((size) => {
-                const inStock = (product.stockCount[size] || 0) > 0;
-                return (
+          {/* Slim Quick Size Strip on Desktop Hover (S-XXL selectable) */}
+          <div
+            className={`hidden lg:block absolute inset-x-0 bottom-0 bg-brand-bg/95 border-t border-brand-gold/35 px-3 py-2.5 transition-all duration-300 z-20 ${
+              isCardHovered ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+            }`}
+          >
+            {quickAddSuccess ? (
+              <div className="flex items-center justify-center gap-1.5 py-1 text-[11px] font-medium text-brand-gold">
+                <Check className="w-3.5 h-3.5 text-brand-gold" />
+                <span>Added to Bag</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-5 gap-1.5">
+                {product.availableSizes.map((size) => (
                   <button
                     key={size}
                     type="button"
-                    disabled={!inStock}
                     onClick={(e) => handleQuickAdd(size, e)}
-                    className={`py-1 text-[10px] font-mono border transition-colors ${
-                      inStock
-                        ? 'bg-brand-surface border-brand-gold/30 text-brand-ivory hover:bg-brand-gold hover:text-brand-obsidian hover:border-brand-gold'
-                        : 'bg-brand-obsidian/60 border-brand-border/40 text-brand-tobacco/35 cursor-not-allowed line-through'
-                    }`}
-                    aria-label={`Quick add size ${size}`}
+                    className="py-1 text-[10px] font-mono border border-brand-gold/35 bg-brand-card text-brand-ivory hover:bg-brand-gold hover:text-brand-bg hover:border-brand-gold transition-colors rounded-sm"
+                    aria-label={`Quick add ${product.name} size ${size}`}
                   >
                     {size}
                   </button>
-                );
-              })}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </ArchCard>
 
-      {/* Clean Product Metadata */}
-      <div className="mt-3 space-y-1.5">
+      {/* Product Metadata */}
+      <div className="mt-3.5 space-y-1.5 px-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
-            {product.fit} Fit
+          <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-muted">
+            {product.defaultColor.name}
           </span>
           <div className="flex items-center gap-1.5">
             {product.colors.map((c) => (
@@ -219,26 +213,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 key={c.code}
                 type="button"
                 onClick={() => setSelectedColor(c)}
-                className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-transform ${
+                className={`w-3 h-3 rounded-full transition-transform ${
                   selectedColor.code === c.code
-                    ? 'ring-1 ring-offset-1 ring-offset-brand-canvas ring-brand-gold scale-110'
+                    ? 'ring-1 ring-offset-1 ring-offset-brand-bg ring-brand-gold scale-110'
                     : 'opacity-75 hover:opacity-100'
                 }`}
                 style={{
                   backgroundColor: c.hex,
-                  border:
-                    c.hex.toUpperCase() === '#F9F8F5' || c.hex.toUpperCase() === '#FFFFFF'
-                      ? '1px solid #C69B78'
-                      : '1px solid rgba(193,154,85,0.28)',
+                  border: '1px solid rgba(182,154,104,0.45)',
                 }}
                 title={c.name}
-                aria-label={`Select color ${c.name}`}
+                aria-label={`Select colour ${c.name}`}
               />
             ))}
           </div>
         </div>
 
-        <h3 className="text-xs sm:text-sm font-medium text-brand-ivory group-hover:text-brand-gold transition-colors leading-snug">
+        <h3 className="font-display text-base sm:text-lg font-semibold text-brand-ivory group-hover:text-brand-gold transition-colors leading-snug">
           <Link to={`/product/${product.slug}`} className="block">
             {product.name}
           </Link>
@@ -248,8 +239,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <span className="text-xs sm:text-sm font-semibold text-brand-gold">
             {formatPrice(product.price)}
           </span>
-          <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-brand-tobacco/85">
-            {product.category}
+          <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
+            {product.collection}
           </span>
         </div>
       </div>

@@ -34,8 +34,12 @@ export const About: React.FC = () => {
           <div className="lg:col-span-6">
             <div className="aspect-[4/3] border border-brand-gold/30 overflow-hidden bg-brand-obsidian">
               <img
-                src="/images/hero-palette-campaign.jpg"
-                alt="BENNYZ Forest Green and Oxblood collection campaign"
+                src="/images/products/time-moves-forest-back.webp"
+                alt="Time Moves Forest Green Tee back artwork"
+                width={656}
+                height={715}
+                loading="eager"
+                decoding="async"
                 className="w-full h-full object-cover object-center"
               />
             </div>

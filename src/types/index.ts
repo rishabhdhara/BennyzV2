@@ -1,10 +1,8 @@
-export type FitCategory = 'Oversized' | 'Boxy' | 'Regular';
+export type CollectionKey = 'PREMIUM' | 'SOFT' | 'VINTAGE' | 'OLD SCHOOL';
 
-export type StyleCategory = 'Essentials' | 'Minimal' | 'Graphic';
+export type ProductSize = 'S' | 'M' | 'L' | 'XL' | 'XXL';
 
-export type PaletteCollection = 'Forest Green' | 'Oxblood' | 'Vintage' | 'Midnight';
-
-export type ProductSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
+export const STANDARD_SIZES: ProductSize[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
 export interface ProductColor {
   name: string;
@@ -12,20 +10,27 @@ export interface ProductColor {
   code: string;
 }
 
+export interface ProductImageAsset {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  label?: string;
+}
+
 export interface ProductSpecification {
   fabricWeight: string;
   composition: string;
   weave: string;
+  fitSummary: string;
   origin: string;
   careInstructions: string[];
-  specNotice: string;
 }
 
 export interface ProductImages {
-  frontImage: string;
-  backImage?: string;
-  detailImage?: string;
-  lifestyleImage?: string;
+  front: ProductImageAsset;
+  back: ProductImageAsset;
+  details: ProductImageAsset[];
 }
 
 export interface Product {
@@ -35,27 +40,23 @@ export interface Product {
   name: string;
   tagline: string;
   price: number;
-  compareAtPrice?: number;
+  priceConfirmed: boolean;
   description: string;
+  artworkNotes: string;
   fitNotes: string;
-  fit: FitCategory;
-  category: StyleCategory;
-  collection?: PaletteCollection;
+  collection: CollectionKey;
+  collectionTagline: string;
+  isCollectionPlaceholder?: boolean;
   colors: ProductColor[];
   defaultColor: ProductColor;
   availableSizes: ProductSize[];
-  inStock: boolean;
-  stockCount: Record<ProductSize, number>;
   images: ProductImages;
   specifications: ProductSpecification;
-  modelInfo: {
-    height: string;
-    chest: string;
-    sizeWorn: ProductSize;
-  };
-  isNewArrival?: boolean;
-  isBestseller?: boolean;
+  isNewArrival: boolean;
+  isBestseller: boolean;
   releaseTag: string;
+  /** Optional Shopify Variant GIDs keyed by `${colorCode}-${size}` when Shopify is active */
+  shopifyVariantIds?: Record<string, string>;
 }
 
 export interface CartItem {
@@ -68,8 +69,10 @@ export interface CartItem {
   size: ProductSize;
   quantity: number;
   image: string;
-  fit: FitCategory;
-  maxStock: number;
+  collection: CollectionKey;
+  /** Optional Shopify line / variant IDs when Shopify Storefront cart is active */
+  shopifyLineId?: string;
+  shopifyVariantId?: string;
 }
 
 export interface ShippingAddress {
@@ -85,12 +88,22 @@ export interface ShippingAddress {
 
 export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'cod';
 
+export interface CollectionCardMeta {
+  key: CollectionKey;
+  title: string;
+  subtitle: string;
+  productSlug: string;
+  image: ProductImageAsset;
+  isPlaceholder?: boolean;
+  placeholderNote?: string;
+}
+
 export interface LookbookLook {
   id: string;
   title: string;
   edition: string;
   setting: string;
-  image: string;
+  image: ProductImageAsset;
   caption: string;
   taggedProductIds: string[];
   stylingNotes: string;

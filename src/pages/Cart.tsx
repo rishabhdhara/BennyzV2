@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../utils/formatters';
-import { ProductSize } from '../types';
+import { ProductSize, STANDARD_SIZES } from '../types';
 import { ShoppingBag, ArrowRight, Check, Tag } from 'lucide-react';
 
 export const Cart: React.FC = () => {
@@ -37,7 +37,7 @@ export const Cart: React.FC = () => {
 
   const amountNeeded = Math.max(0, freeShippingThreshold - (subtotal - discount));
   const shippingProgress = Math.min(100, Math.round(((subtotal - discount) / freeShippingThreshold) * 100));
-  const standardSizes: ProductSize[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  const standardSizes: ProductSize[] = STANDARD_SIZES;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-10">
@@ -131,7 +131,7 @@ export const Cart: React.FC = () => {
                           {item.color.name}
                         </span>
                         <span>•</span>
-                        <span>{item.fit} Fit</span>
+                        <span>{item.collection}</span>
                         <span>•</span>
                         <label className="flex items-center gap-1">
                           <span>Size:</span>

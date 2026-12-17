@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build": "npm run sync:pricing && tsc && vite build",
+    "preview": "vite preview",
+    "sync:pricing": "node scripts/sync-pricing.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

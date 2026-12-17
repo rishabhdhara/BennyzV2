@@ -1,4 +1,7 @@
 import crypto from 'node:crypto';
+import { CATALOG_PRICES_INR } from './pricing.generated';
+
+export { CATALOG_PRICES_INR };
 
 export interface ServerOrderItemInput {
   productId: string;
@@ -7,30 +10,10 @@ export interface ServerOrderItemInput {
   quantity: number;
 }
 
-/**
- * Authoritative product price map (INR) matching src/data/products.ts.
- * Server-side totals are always computed from this catalog rather than client inputs.
- */
-export const CATALOG_PRICES_INR: Record<string, { name: string; price: number }> = {
-  'bennyz-001': { name: 'Essentials Ivory Boxy Tee', price: 1199 },
-  'bennyz-002': { name: 'Core Onyx Oversized Tee', price: 1299 },
-  'bennyz-003': { name: 'Mocha Drop-Shoulder Tee', price: 1349 },
-  'bennyz-004': { name: 'Gridline Graphic Back Tee', price: 1499 },
-  'bennyz-005': { name: 'Daily Regular Crew — Black', price: 999 },
-  'bennyz-006': { name: 'Sand Emblem Graphic Tee', price: 1399 },
-  'bennyz-007': { name: 'Bone Boxy Minimal Tee', price: 1199 },
-  'bennyz-008': { name: 'Midnight Regular Minimal Tee', price: 1099 },
-  'bennyz-009': { name: 'Washed Olive Relaxed Tee', price: 1299 },
-  'bennyz-010': { name: 'Forest Green Heavyweight Boxy Tee', price: 1399 },
-  'bennyz-011': { name: 'Oxblood Gallery Crest Oversized Tee', price: 1499 },
-  'bennyz-012': { name: 'Vintage Copper Garage Washed Tee', price: 1449 },
-  'bennyz-013': { name: 'Midnight Structured Boxy Tee', price: 1299 },
-};
-
 const MAX_LINES = 10;
 const MAX_QTY_PER_LINE = 10;
 const MAX_TOTAL_QTY = 20;
-const VALID_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const VALID_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const FREE_SHIPPING_THRESHOLD_INR = 1999;
 const STANDARD_SHIPPING_FEE_INR = 99;
 

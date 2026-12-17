@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CartItem, Product, ProductColor, ProductSize } from '../types';
 import { BRAND_CONFIG } from '../data/siteConfig';
 
+const MAX_QTY_PER_LINE = 10;
+
 interface CartContextType {
   cart: CartItem[];
   addToCart: (
@@ -30,7 +32,7 @@ interface CartContextType {
   dismissNotification: () => void;
 }
 
-const CART_STORAGE_KEY = 'bennyz_cart_v1';
+const CART_STORAGE_KEY = 'bennyz_cart_v2';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -77,37 +79,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Please select a size before adding to bag.' };
     }
 
-    const maxStock = product.stockCount[size] || 0;
-    if (maxStock <= 0) {
-      return { success: false, message: `Size ${size} is currently unavailable.` };
-    }
-
+    const safeQty = Math.max(1, Math.min(MAX_QTY_PER_LINE, Math.floor(quantity)));
     const itemId = `${product.id}-${color.code}-${size}`;
     const existingIndex = cart.findIndex((item) => item.id === itemId);
 
     const updatedCart = [...cart];
     if (existingIndex > -1) {
       const currentQty = updatedCart[existingIndex].quantity;
-      const desiredQty = currentQty + quantity;
+      const desiredQty = currentQty + safeQty;
 
-      if (desiredQty > maxStock) {
-        triggerNotification(`Maximum ${maxStock} units available in size ${size}.`);
+      if (desiredQty > MAX_QTY_PER_LINE) {
+        triggerNotification(`Maximum ${MAX_QTY_PER_LINE} units per item in a single order.`);
         return {
           success: false,
-          message: `Maximum ${maxStock} units available in size ${size}.`,
+          message: `Maximum ${MAX_QTY_PER_LINE} units per item in a single order.`,
         };
       }
 
       updatedCart[existingIndex] = { ...updatedCart[existingIndex], quantity: desiredQty };
       setLastAddedItem(updatedCart[existingIndex]);
     } else {
-      if (quantity > maxStock) {
-        return {
-          success: false,
-          message: `Maximum ${maxStock} units available in size ${size}.`,
-        };
-      }
-
       const newItem: CartItem = {
         id: itemId,
         productId: product.id,
@@ -116,10 +107,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         price: product.price,
         color,
         size,
-        quantity,
-        image: product.images.frontImage,
-        fit: product.fit,
-        maxStock,
+        quantity: safeQty,
+        image: product.images.front.src,
+        collection: product.collection,
+        shopifyVariantId: product.shopifyVariantIds?.[`${color.code}-${size}`],
       };
 
       updatedCart.push(newItem);
@@ -146,9 +137,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCart((prev) =>
       prev.map((item) => {
         if (item.id === itemId) {
-          if (newQty > item.maxStock) {
-            triggerNotification(`Maximum available quantity is ${item.maxStock}.`);
-            return { ...item, quantity: item.maxStock };
+          if (newQty > MAX_QTY_PER_LINE) {
+            triggerNotification(`Maximum ${MAX_QTY_PER_LINE} units per item.`);
+            return { ...item, quantity: MAX_QTY_PER_LINE };
           }
           return { ...item, quantity: newQty };
         }
@@ -169,7 +160,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (existingMatch) {
         return filtered.map((it) =>
           it.id === newId
-            ? { ...it, quantity: Math.min(it.quantity + itemToUpdate.quantity, it.maxStock) }
+            ? { ...it, quantity: Math.min(it.quantity + itemToUpdate.quantity, MAX_QTY_PER_LINE) }
             : it
         );
       }
@@ -198,7 +189,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setDiscountPercent(10);
       return { success: true, message: `Code ${cleanCode} applied (10% off).` };
     }
-    return { success: false, message: 'Code not recognized. Try EVERYDAY10 for demo testing.' };
+    return { success: false, message: 'Promo code not recognized.' };
   };
 
   const removeDiscountCode = () => {

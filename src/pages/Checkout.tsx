@@ -154,7 +154,7 @@ export const Checkout: React.FC = () => {
       size: item.size,
       colorCode: item.color.code,
       colorName: item.color.name,
-      fit: item.fit,
+      fit: item.collection,
       quantity: item.quantity,
     }));
 
@@ -246,7 +246,7 @@ export const Checkout: React.FC = () => {
           order_items: summary.items.map((it) => ({
             id: it.id,
             product_name: it.name,
-            fit: it.fit,
+            fit: it.collection,
             color_name: it.color.name,
             size: it.size,
             quantity: it.quantity,

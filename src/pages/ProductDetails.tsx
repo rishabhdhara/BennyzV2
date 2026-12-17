@@ -1,57 +1,86 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { PRODUCTS } from '../data/products';
+import { isPlaceholderValue } from '../data/siteConfig';
 import { ProductColor, ProductSize } from '../types';
 import { formatPrice } from '../utils/formatters';
 import { useCart } from '../context/CartContext';
 import { SizeChartModal } from '../components/SizeChartModal';
 import { DeliveryChecker } from '../components/DeliveryChecker';
 import { ProductCard } from '../components/ProductCard';
-import { BennyzLogo } from '../components/BennyzLogo';
-import { Ruler, ChevronRight, ChevronLeft, ChevronDown, Info } from 'lucide-react';
+import { BennyzMonogram } from '../components/BennyzLogo';
+import { NotFound } from './NotFound';
+import { Ruler, ChevronRight, ChevronLeft, ChevronDown, ZoomIn, X } from 'lucide-react';
 
 export const ProductDetails: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { addToCart } = useCart();
 
-  const product = PRODUCTS.find((p) => p.slug === slug || p.id === slug) || PRODUCTS[0];
+  const product = PRODUCTS.find((p) => p.slug === slug || p.id === slug);
 
   const imagesList = useMemo(() => {
-    const items: { key: string; label: string; src: string }[] = [
-      { key: 'front', label: 'Front View', src: product.images.frontImage },
+    if (!product) return [];
+    const items = [
+      { key: 'front', label: product.images.front.label || 'Front View', ...product.images.front },
     ];
-    if (product.images.backImage && product.images.backImage !== product.images.frontImage) {
-      items.push({ key: 'back', label: 'Back View', src: product.images.backImage });
+    if (product.images.back && product.images.back.src !== product.images.front.src) {
+      items.push({
+        key: 'back',
+        label: product.images.back.label || 'Back View',
+        ...product.images.back,
+      });
     }
-    if (product.images.detailImage) {
-      items.push({ key: 'detail', label: 'Fabric & Detail', src: product.images.detailImage });
-    }
-    if (product.images.lifestyleImage) {
-      items.push({ key: 'lifestyle', label: 'Lifestyle', src: product.images.lifestyleImage });
-    }
+    product.images.details.forEach((detail, idx) => {
+      items.push({
+        key: `detail-${idx + 1}`,
+        label: detail.label || `Detail ${idx + 1}`,
+        ...detail,
+      });
+    });
     return items;
   }, [product]);
 
-  const [selectedColor, setSelectedColor] = useState<ProductColor>(product.defaultColor);
+  const [selectedColor, setSelectedColor] = useState<ProductColor | null>(
+    product ? product.defaultColor : null
+  );
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(null);
   const [quantity, setQuantity] = useState<number>(1);
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
   const [isSizeChartOpen, setIsSizeChartOpen] = useState<boolean>(false);
   const [sizeError, setSizeError] = useState<string | null>(null);
-  const [activeAccordion, setActiveAccordion] = useState<string>('fit');
+  const [activeAccordion, setActiveAccordion] = useState<string>('artwork');
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
+    if (!product) return;
     setSelectedColor(product.defaultColor);
     setSelectedSize(null);
     setQuantity(1);
     setActiveIndex(0);
+    setIsZoomOpen(false);
     setSizeError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [slug, product]);
 
+  useEffect(() => {
+    if (!isZoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsZoomOpen(false);
+      if (e.key === 'ArrowLeft') setActiveIndex((prev) => (prev - 1 + imagesList.length) % imagesList.length);
+      if (e.key === 'ArrowRight') setActiveIndex((prev) => (prev + 1) % imagesList.length);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isZoomOpen, imagesList.length]);
+
+  if (!product) {
+    return <NotFound />;
+  }
+
+  const activeColor = selectedColor || product.defaultColor;
   const activeImage = imagesList[activeIndex] || imagesList[0];
 
   const handlePrevImage = () => {
@@ -75,86 +104,113 @@ export const ProductDetails: React.FC = () => {
     touchStartRef.current = null;
 
     if (Math.abs(deltaX) > 36 && Math.abs(deltaX) > Math.abs(deltaY)) {
-      if (deltaX < 0) {
-        handleNextImage();
-      } else {
-        handlePrevImage();
-      }
+      if (deltaX < 0) handleNextImage();
+      else handlePrevImage();
     }
   };
 
   const handleAddToCart = () => {
     if (!selectedSize) {
-      setSizeError('Please select a size before adding to your bag.');
+      setSizeError('Please select a size (S–XXL) before adding to your bag.');
       return;
     }
     setSizeError(null);
-    addToCart(product, selectedSize, selectedColor, quantity);
+    addToCart(product, selectedSize, activeColor, quantity);
   };
 
   const handleBuyNow = () => {
     if (!selectedSize) {
-      setSizeError('Please select a size to continue.');
+      setSizeError('Please select a size (S–XXL) to continue.');
       return;
     }
     setSizeError(null);
-    const res = addToCart(product, selectedSize, selectedColor, quantity);
+    const res = addToCart(product, selectedSize, activeColor, quantity);
     if (res.success) {
       navigate('/checkout');
     }
   };
 
-  const currentStock = selectedSize ? product.stockCount[selectedSize] || 0 : null;
-  const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id);
+
+  // Only display garment specification rows that have confirmed (non-placeholder) values
+  const confirmedSpecs = [
+    { label: 'Fabric Weight', value: product.specifications.fabricWeight },
+    { label: 'Composition', value: product.specifications.composition },
+    { label: 'Knit / Weave', value: product.specifications.weave },
+    { label: 'Fit Profile', value: product.specifications.fitSummary },
+  ].filter((row) => !isPlaceholderValue(row.value));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-xs text-brand-tobacco" aria-label="Breadcrumb">
+      <nav className="flex flex-wrap items-center gap-2 text-xs text-brand-muted" aria-label="Breadcrumb">
         <Link to="/" className="hover:text-brand-gold transition-colors">Home</Link>
         <ChevronRight className="w-3 h-3" />
         <Link to="/shop" className="hover:text-brand-gold transition-colors">Shop</Link>
         <ChevronRight className="w-3 h-3" />
-        <Link to={`/shop?fit=${product.fit}`} className="hover:text-brand-gold transition-colors">{product.fit} Fit</Link>
+        <Link
+          to={`/shop?collection=${encodeURIComponent(product.collection)}`}
+          className="hover:text-brand-gold transition-colors"
+        >
+          {product.collection}
+        </Link>
         <ChevronRight className="w-3 h-3" />
         <span className="text-brand-ivory font-medium">{product.name}</span>
       </nav>
 
       {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        {/* Left: Product Gallery with Swipe & Thumbnail Switching */}
+        {/* Left: Product Gallery (Front, Back, Details) + Click-to-Zoom */}
         <div className="lg:col-span-7 space-y-4">
           <div
-            className="relative aspect-[3/4] bg-brand-obsidian overflow-hidden border border-brand-gold/25 select-none"
+            className="relative aspect-[3/4] bg-brand-card overflow-hidden border border-brand-gold/35 rounded-xl select-none group"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
-            {imagesList.map((img, idx) => (
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(true)}
+              className="w-full h-full block cursor-zoom-in text-left"
+              aria-label={`Zoom ${activeImage.alt}`}
+            >
               <img
-                key={img.key}
-                src={img.src}
-                alt={`${product.name} — ${img.label}`}
-                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-400 ease-in-out ${
-                  idx === activeIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                }`}
+                src={activeImage.src}
+                alt={activeImage.alt}
+                width={activeImage.width}
+                height={activeImage.height}
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
               />
-            ))}
+            </button>
 
-            <div className="absolute top-4 left-4 flex gap-2 z-10">
-              <span className="bg-brand-obsidian/90 text-brand-gold border border-brand-gold/40 text-[10px] font-mono tracking-[0.16em] uppercase px-2.5 py-1">
-                {product.fit} Fit
+            <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10 pointer-events-none">
+              <span className="bg-brand-bg/90 text-brand-gold border border-brand-gold/40 text-[10px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-full">
+                {product.collection}
               </span>
-              <span className="bg-brand-oxblood text-brand-ivory text-[10px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 border border-brand-gold/30">
-                {product.category}
-              </span>
+              {product.isCollectionPlaceholder && (
+                <span className="bg-brand-burgundy/90 text-brand-ivory border border-brand-gold/30 text-[10px] font-mono tracking-[0.12em] uppercase px-2.5 py-1 rounded-full">
+                  Old School Preview
+                </span>
+              )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(true)}
+              className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 bg-brand-bg/90 border border-brand-gold/35 text-brand-ivory hover:text-brand-gold px-2.5 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-[0.12em] transition-colors"
+              aria-label="Zoom image"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Zoom</span>
+            </button>
 
             {imagesList.length > 1 && (
               <>
                 <button
                   type="button"
                   onClick={handlePrevImage}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-brand-obsidian/90 border border-brand-gold/35 flex items-center justify-center text-brand-ivory hover:bg-brand-gold hover:text-brand-obsidian transition-colors"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-brand-bg/90 border border-brand-gold/40 flex items-center justify-center text-brand-ivory hover:bg-brand-gold hover:text-brand-bg transition-colors"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -162,7 +218,7 @@ export const ProductDetails: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNextImage}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-brand-obsidian/90 border border-brand-gold/35 flex items-center justify-center text-brand-ivory hover:bg-brand-gold hover:text-brand-obsidian transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-brand-bg/90 border border-brand-gold/40 flex items-center justify-center text-brand-ivory hover:bg-brand-gold hover:text-brand-bg transition-colors"
                   aria-label="Next image"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -170,19 +226,19 @@ export const ProductDetails: React.FC = () => {
               </>
             )}
 
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between z-10">
-              <span className="bg-brand-obsidian/90 border border-brand-gold/30 text-brand-ivory text-[10px] font-mono uppercase tracking-[0.14em] px-2.5 py-1">
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between z-10 pointer-events-none">
+              <span className="bg-brand-bg/90 border border-brand-gold/30 text-brand-ivory text-[10px] font-mono uppercase tracking-[0.14em] px-3 py-1 rounded-full">
                 {activeImage.label}
               </span>
               {imagesList.length > 1 && (
-                <div className="flex items-center gap-1.5 bg-brand-obsidian/90 border border-brand-gold/30 px-2 py-1">
+                <div className="flex items-center gap-1.5 bg-brand-bg/90 border border-brand-gold/30 px-2.5 py-1.5 rounded-full pointer-events-auto">
                   {imagesList.map((img, idx) => (
                     <button
                       key={img.key}
                       type="button"
                       onClick={() => setActiveIndex(idx)}
                       className={`w-2 h-2 rounded-full transition-colors ${
-                        idx === activeIndex ? 'bg-brand-gold' : 'bg-brand-tobacco/45'
+                        idx === activeIndex ? 'bg-brand-gold' : 'bg-brand-muted/40 hover:bg-brand-muted'
                       }`}
                       aria-label={`View ${img.label}`}
                     />
@@ -192,23 +248,27 @@ export const ProductDetails: React.FC = () => {
             </div>
           </div>
 
-          {/* Thumbnails Row */}
-          <div className="grid grid-cols-4 gap-3">
+          {/* Thumbnails Row (only real supplied shots) */}
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
             {imagesList.map((img, idx) => (
               <button
                 key={img.key}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                className={`text-left border transition-all bg-brand-surface ${
+                className={`text-left border rounded-lg overflow-hidden transition-all bg-brand-card ${
                   activeIndex === idx
                     ? 'border-brand-gold ring-1 ring-brand-gold'
                     : 'border-brand-border opacity-75 hover:opacity-100'
                 }`}
               >
-                <div className="aspect-[3/4] overflow-hidden">
+                <div className="aspect-[3/4] overflow-hidden bg-brand-bg-2">
                   <img
                     src={img.src}
-                    alt={`${product.name} ${img.label}`}
+                    alt={img.alt}
+                    width={img.width}
+                    height={img.height}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center"
                   />
                 </div>
@@ -223,21 +283,21 @@ export const ProductDetails: React.FC = () => {
         {/* Right: Purchase & Garment Details */}
         <div className="lg:col-span-5 space-y-6">
           <div className="space-y-2 border-b border-brand-border pb-5">
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold">
-              <span>{product.category} / {product.fit} Fit</span>
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold">
+              <span>{product.collection} Collection</span>
               <span>{product.sku}</span>
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory">
               {product.name}
             </h1>
-            <p className="text-xs sm:text-sm text-brand-tobacco">
+            <p className="text-xs sm:text-sm text-brand-muted leading-relaxed">
               {product.tagline}
             </p>
             <div className="flex items-baseline gap-3 pt-2">
               <span className="text-2xl font-semibold text-brand-gold">
                 {formatPrice(product.price)}
               </span>
-              <span className="text-[11px] text-brand-tobacco">
+              <span className="text-[11px] text-brand-muted">
                 Inclusive of taxes
               </span>
             </div>
@@ -246,10 +306,10 @@ export const ProductDetails: React.FC = () => {
           {/* Colour Selection */}
           <div className="space-y-2.5">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+              <span className="font-mono uppercase tracking-[0.14em] text-brand-muted">
                 Colour
               </span>
-              <span className="font-medium text-brand-ivory">{selectedColor.name}</span>
+              <span className="font-medium text-brand-ivory">{activeColor.name}</span>
             </div>
             <div className="flex items-center gap-3">
               {product.colors.map((c) => (
@@ -258,29 +318,26 @@ export const ProductDetails: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedColor(c)}
                   className={`w-7 h-7 rounded-full transition-all ${
-                    selectedColor.code === c.code
-                      ? 'ring-2 ring-offset-2 ring-offset-brand-canvas ring-brand-gold scale-105'
+                    activeColor.code === c.code
+                      ? 'ring-2 ring-offset-2 ring-offset-brand-bg ring-brand-gold scale-105'
                       : 'opacity-80 hover:opacity-100'
                   }`}
                   style={{
                     backgroundColor: c.hex,
-                    border:
-                      c.hex.toUpperCase() === '#F9F8F5' || c.hex.toUpperCase() === '#FFFFFF'
-                        ? '1px solid #C69B78'
-                        : '1px solid rgba(193,154,85,0.35)',
+                    border: '1px solid rgba(182,154,104,0.45)',
                   }}
                   title={c.name}
-                  aria-label={`Select color ${c.name}`}
+                  aria-label={`Select colour ${c.name}`}
                 />
               ))}
             </div>
           </div>
 
-          {/* Size Selection */}
+          {/* Size Selection (S–XXL, no hardcoded inventory counts) */}
           <div className="space-y-2.5">
             <div className="flex justify-between items-center text-xs">
               <div className="flex items-center gap-1.5">
-                <span className="font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                <span className="font-mono uppercase tracking-[0.14em] text-brand-muted">
                   Size
                 </span>
                 {selectedSize && (
@@ -297,27 +354,21 @@ export const ProductDetails: React.FC = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-5 gap-2">
               {product.availableSizes.map((size) => {
-                const stock = product.stockCount[size] || 0;
                 const isSelected = selectedSize === size;
-                const isOutOfStock = stock <= 0;
-
                 return (
                   <button
                     key={size}
                     type="button"
-                    disabled={isOutOfStock}
                     onClick={() => {
                       setSelectedSize(size);
                       setSizeError(null);
                     }}
-                    className={`py-3 text-xs font-mono font-medium border transition-colors ${
+                    className={`py-3 text-xs font-mono font-medium border rounded transition-colors ${
                       isSelected
-                        ? 'bg-brand-gold text-brand-obsidian border-brand-gold font-semibold'
-                        : isOutOfStock
-                        ? 'bg-brand-obsidian/50 border-brand-border/40 text-brand-tobacco/35 cursor-not-allowed line-through'
-                        : 'bg-brand-surface border-brand-gold/30 text-brand-ivory hover:border-brand-gold'
+                        ? 'bg-brand-ivory text-brand-bg border-brand-ivory font-semibold'
+                        : 'bg-brand-card border-brand-gold/35 text-brand-ivory hover:border-brand-gold'
                     }`}
                   >
                     {size}
@@ -329,14 +380,12 @@ export const ProductDetails: React.FC = () => {
             {sizeError ? (
               <p className="text-xs text-rose-300 font-medium">{sizeError}</p>
             ) : selectedSize ? (
-              <p className="text-[11px] text-brand-tobacco">
-                {currentStock && currentStock <= 5
-                  ? `Low stock in ${selectedSize} (${currentStock} remaining).`
-                  : `Size ${selectedSize} selected and available.`}
+              <p className="text-[11px] text-brand-muted">
+                Size {selectedSize} selected.
               </p>
             ) : (
-              <p className="text-[11px] text-brand-tobacco">
-                Select a size to add this T-shirt to your bag.
+              <p className="text-[11px] text-brand-muted">
+                Select a size (S–XXL) to add this tee to your bag.
               </p>
             )}
           </div>
@@ -344,11 +393,11 @@ export const ProductDetails: React.FC = () => {
           {/* Quantity & Actions */}
           <div className="space-y-3 pt-1">
             <div className="flex items-center gap-3">
-              <div className="flex items-center border border-brand-gold/30 bg-brand-surface">
+              <div className="flex items-center border border-brand-gold/35 bg-brand-card rounded">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-10 h-12 flex items-center justify-center text-sm text-brand-ivory hover:bg-brand-obsidian"
+                  className="w-10 h-12 flex items-center justify-center text-sm text-brand-ivory hover:bg-brand-bg-2"
                   aria-label="Decrease quantity"
                 >
                   -
@@ -356,15 +405,8 @@ export const ProductDetails: React.FC = () => {
                 <span className="w-10 text-center text-xs font-mono font-medium text-brand-ivory">{quantity}</span>
                 <button
                   type="button"
-                  onClick={() =>
-                    setQuantity((q) => {
-                      if (selectedSize && product.stockCount[selectedSize]) {
-                        return Math.min(product.stockCount[selectedSize], q + 1);
-                      }
-                      return q + 1;
-                    })
-                  }
-                  className="w-10 h-12 flex items-center justify-center text-sm text-brand-ivory hover:bg-brand-obsidian"
+                  onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                  className="w-10 h-12 flex items-center justify-center text-sm text-brand-ivory hover:bg-brand-bg-2"
                   aria-label="Increase quantity"
                 >
                   +
@@ -374,37 +416,37 @@ export const ProductDetails: React.FC = () => {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex-1 py-3.5 px-6 bg-brand-gold text-brand-obsidian text-xs tracking-[0.16em] uppercase font-semibold hover:bg-brand-tobacco transition-colors"
+                className="flex-1 bennyz-btn-primary py-3.5"
               >
-                Add to Cart
+                Add to Bag
               </button>
             </div>
 
             <button
               type="button"
               onClick={handleBuyNow}
-              className="w-full py-3.5 px-6 bg-brand-oxblood border border-brand-gold/35 text-brand-ivory hover:bg-brand-copper transition-colors text-xs tracking-[0.16em] uppercase font-semibold"
+              className="w-full py-3.5 px-6 rounded-full bg-brand-burgundy border border-brand-gold/40 text-brand-ivory hover:bg-brand-gold hover:text-brand-bg transition-colors text-xs tracking-[0.16em] uppercase font-semibold"
             >
-              Proceed to Checkout
+              Buy Now
             </button>
           </div>
 
-          <div className="pt-2 space-y-2 text-xs sm:text-sm text-brand-tobacco leading-relaxed">
+          <div className="pt-2 space-y-2 text-xs sm:text-sm text-brand-muted leading-relaxed">
             <p>{product.description}</p>
           </div>
 
-          {/* Woven Neck Label Detail */}
-          <div className="p-4 bg-brand-surface border border-brand-gold/25 flex items-center justify-between gap-4">
+          {/* Woven Crest Detail */}
+          <div className="p-4 bg-brand-card border border-brand-gold/30 rounded-lg flex items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold block">
-                Neck Label Detail
+                BENNYZ Garment Mark
               </span>
               <p className="text-xs text-brand-ivory">
-                {product.fit} Fit • {selectedSize || 'Select Size'}
+                {product.collection} · {selectedSize || 'S–XXL'}
               </p>
             </div>
-            <div className="px-3.5 py-2 bg-brand-obsidian border border-brand-gold/40">
-              <BennyzLogo variant="light" height={20} />
+            <div className="px-3 py-2 bg-brand-bg border border-brand-gold/40 rounded">
+              <BennyzMonogram variant="gold" height={24} />
             </div>
           </div>
 
@@ -415,20 +457,18 @@ export const ProductDetails: React.FC = () => {
             <div className="py-3.5">
               <button
                 type="button"
-                onClick={() => setActiveAccordion(activeAccordion === 'fit' ? '' : 'fit')}
+                onClick={() => setActiveAccordion(activeAccordion === 'artwork' ? '' : 'artwork')}
                 className="w-full flex justify-between items-center text-left font-mono uppercase tracking-[0.14em] text-brand-ivory hover:text-brand-gold"
               >
-                <span>Fit Description</span>
+                <span>Artwork &amp; Design Notes</span>
                 <ChevronDown
-                  className={`w-4 h-4 text-brand-gold transition-transform ${activeAccordion === 'fit' ? 'rotate-180' : ''}`}
+                  className={`w-4 h-4 text-brand-gold transition-transform ${activeAccordion === 'artwork' ? 'rotate-180' : ''}`}
                 />
               </button>
-              {activeAccordion === 'fit' && (
-                <div className="mt-3 space-y-2 text-brand-tobacco leading-relaxed">
-                  <p>{product.fitNotes}</p>
-                  <p className="text-[11px] font-mono text-brand-ivory/80">
-                    Model reference: {product.modelInfo.height} • Chest: {product.modelInfo.chest} • Wearing {product.modelInfo.sizeWorn}
-                  </p>
+              {activeAccordion === 'artwork' && (
+                <div className="mt-3 space-y-2 text-brand-muted leading-relaxed">
+                  <p>{product.artworkNotes}</p>
+                  {!isPlaceholderValue(product.fitNotes) && <p>{product.fitNotes}</p>}
                 </div>
               )}
             </div>
@@ -436,38 +476,26 @@ export const ProductDetails: React.FC = () => {
             <div className="py-3.5">
               <button
                 type="button"
-                onClick={() => setActiveAccordion(activeAccordion === 'fabric' ? '' : 'fabric')}
+                onClick={() => setActiveAccordion(activeAccordion === 'care' ? '' : 'care')}
                 className="w-full flex justify-between items-center text-left font-mono uppercase tracking-[0.14em] text-brand-ivory hover:text-brand-gold"
               >
-                <span>Fabric &amp; Care Information</span>
+                <span>Care &amp; Specifications</span>
                 <ChevronDown
-                  className={`w-4 h-4 text-brand-gold transition-transform ${activeAccordion === 'fabric' ? 'rotate-180' : ''}`}
+                  className={`w-4 h-4 text-brand-gold transition-transform ${activeAccordion === 'care' ? 'rotate-180' : ''}`}
                 />
               </button>
-              {activeAccordion === 'fabric' && (
-                <div className="mt-3 space-y-3 text-brand-tobacco leading-relaxed">
-                  <div className="p-3 bg-brand-obsidian border border-brand-border flex items-start gap-2 text-[11px]">
-                    <Info className="w-3.5 h-3.5 text-brand-gold shrink-0 mt-0.5" />
-                    <span>{product.specifications.specNotice}</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-                    <div>
-                      <span className="font-semibold text-brand-ivory block">Fabric Weight</span>
-                      <span>{product.specifications.fabricWeight}</span>
+              {activeAccordion === 'care' && (
+                <div className="mt-3 space-y-3 text-brand-muted leading-relaxed">
+                  {confirmedSpecs.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                      {confirmedSpecs.map((spec) => (
+                        <div key={spec.label}>
+                          <span className="font-semibold text-brand-ivory block">{spec.label}</span>
+                          <span>{spec.value}</span>
+                        </div>
+                      ))}
                     </div>
-                    <div>
-                      <span className="font-semibold text-brand-ivory block">Composition</span>
-                      <span>{product.specifications.composition}</span>
-                    </div>
-                    <div>
-                      <span className="font-semibold text-brand-ivory block">Knit / Weave</span>
-                      <span>{product.specifications.weave}</span>
-                    </div>
-                    <div>
-                      <span className="font-semibold text-brand-ivory block">Origin</span>
-                      <span>{product.specifications.origin}</span>
-                    </div>
-                  </div>
+                  )}
                   <div>
                     <span className="font-semibold text-brand-ivory block text-[11px] mb-1">Care</span>
                     <ul className="list-disc list-inside space-y-1 text-[11px]">
@@ -492,16 +520,16 @@ export const ProductDetails: React.FC = () => {
                 />
               </button>
               {activeAccordion === 'shipping' && (
-                <div className="mt-3 space-y-2 text-brand-tobacco leading-relaxed text-[11px]">
+                <div className="mt-3 space-y-2 text-brand-muted leading-relaxed text-[11px]">
                   <p>
-                    • Complimentary shipping on orders of ₹1,999 or more. Flat ₹99 shipping below ₹1,999.
+                    • Shipping across India. Complimentary standard shipping on orders of ₹1,999 or more (₹99 below ₹1,999).
                   </p>
                   <p>
-                    • Standard dispatch &amp; return window details can be reviewed on our{' '}
+                    • Review our{' '}
                     <Link to="/shipping-policy" className="underline text-brand-gold">Shipping Policy</Link>{' '}
                     and{' '}
                     <Link to="/returns-and-refunds" className="underline text-brand-gold">Returns &amp; Refunds</Link>{' '}
-                    pages.
+                    pages for details.
                   </p>
                 </div>
               )}
@@ -518,25 +546,88 @@ export const ProductDetails: React.FC = () => {
               More From BENNYZ
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brand-ivory mt-1">
-              Explore Other Cuts
+              Explore the Collection
             </h2>
           </div>
           <Link to="/shop" className="text-xs uppercase tracking-[0.14em] font-medium text-brand-gold hover:underline">
-            Shop All
+            View All
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 gap-y-8 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-6">
           {relatedProducts.map((rel) => (
             <ProductCard key={rel.id} product={rel} />
           ))}
         </div>
       </section>
 
+      {/* Click-to-Zoom Lightbox Modal */}
+      {isZoomOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Zoomed view of ${activeImage.alt}`}
+          onClick={() => setIsZoomOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setIsZoomOpen(false)}
+            className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-brand-card border border-brand-gold/40 text-brand-ivory hover:text-brand-gold flex items-center justify-center"
+            aria-label="Close zoomed image"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {imagesList.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrevImage();
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-brand-card border border-brand-gold/40 text-brand-ivory hover:bg-brand-gold hover:text-brand-bg flex items-center justify-center"
+                aria-label="Previous zoomed image"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNextImage();
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-brand-card border border-brand-gold/40 text-brand-ivory hover:bg-brand-gold hover:text-brand-bg flex items-center justify-center"
+                aria-label="Next zoomed image"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </>
+          )}
+
+          <div
+            className="max-w-3xl max-h-[88vh] flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={activeImage.src}
+              alt={activeImage.alt}
+              width={activeImage.width}
+              height={activeImage.height}
+              className="max-h-[80vh] w-auto object-contain rounded-lg border border-brand-gold/30"
+            />
+            <span className="text-xs font-mono uppercase tracking-[0.16em] text-brand-gold">
+              {product.name} — {activeImage.label}
+            </span>
+          </div>
+        </div>
+      )}
+
       <SizeChartModal
         isOpen={isSizeChartOpen}
         onClose={() => setIsSizeChartOpen(false)}
-        activeFit={product.fit}
+        productName={product.name}
       />
     </div>
   );

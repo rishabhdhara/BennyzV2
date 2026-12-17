@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { PRODUCTS, LOOKBOOK_LOOKS } from '../data/products';
+import { PRODUCTS, COLLECTION_CARDS } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { BRAND_CONFIG } from '../data/siteConfig';
 
 export const Home: React.FC = () => {
-  const paletteDrops = PRODUCTS.filter((p) => ['bennyz-010', 'bennyz-011', 'bennyz-012', 'bennyz-013'].includes(p.id));
-  const newArrivals = paletteDrops.length === 4 ? paletteDrops : PRODUCTS.filter((p) => p.isNewArrival).slice(0, 4);
+  const newArrivals = PRODUCTS.filter((p) => p.isNewArrival).slice(0, 4);
   const bestsellers = PRODUCTS.filter((p) => p.isBestseller).slice(0, 4);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -82,8 +81,12 @@ export const Home: React.FC = () => {
 
           <div className="lg:col-span-7 relative overflow-hidden bg-brand-obsidian">
             <img
-              src="/images/hero-palette-campaign.jpg"
-              alt="BENNYZ Forest Green and Oxblood luxury streetwear campaign"
+              src="/images/products/time-moves-forest-detail-3.webp"
+              alt="BENNYZ antique clock and botanical artwork detail on Forest Green tee"
+              width={542}
+              height={474}
+              loading="eager"
+              decoding="async"
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute bottom-6 left-6 bg-brand-obsidian/90 border border-brand-gold/50 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold">
@@ -96,8 +99,12 @@ export const Home: React.FC = () => {
         <div className="lg:hidden">
           <div className="relative h-[58vh] min-h-[380px] w-full overflow-hidden bg-brand-obsidian">
             <img
-              src="/images/hero-palette-campaign.jpg"
-              alt="BENNYZ Forest Green and Oxblood luxury streetwear campaign"
+              src="/images/products/time-moves-forest-detail-3.webp"
+              alt="BENNYZ antique clock and botanical artwork detail on Forest Green tee"
+              width={542}
+              height={474}
+              loading="eager"
+              decoding="async"
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-brand-obsidian/95 via-transparent to-transparent" />
@@ -183,57 +190,27 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {[
-              {
-                title: 'Forest Green Collection',
-                hex: '#173B35',
-                role: 'Primary · Timeless',
-                img: '/images/collection-forest.jpg',
-                link: '/shop?collection=Forest+Green',
-              },
-              {
-                title: 'Oxblood Collection',
-                hex: '#702B3A',
-                role: 'Secondary · Luxury',
-                img: '/images/collection-oxblood.jpg',
-                link: '/shop?collection=Oxblood',
-              },
-              {
-                title: 'Vintage Collection',
-                hex: '#A85F3D',
-                role: 'Accent · Burnt Copper',
-                img: '/images/collection-vintage.jpg',
-                link: '/shop?collection=Vintage',
-              },
-              {
-                title: 'Midnight Collection',
-                hex: '#263B5A',
-                role: 'Supporting · Modern',
-                img: '/images/collection-midnight.jpg',
-                link: '/shop?collection=Midnight',
-              },
-            ].map((col) => (
+            {COLLECTION_CARDS.map((col) => (
               <Link
-                key={col.title}
-                to={col.link}
-                className="group block border border-brand-gold/25 bg-brand-surface hover:border-brand-gold transition-colors"
+                key={col.key}
+                to={`/shop?collection=${encodeURIComponent(col.key)}`}
+                className="group block border border-brand-gold/25 bg-brand-card hover:border-brand-gold transition-colors"
               >
-                <div className="aspect-[3/4] overflow-hidden bg-brand-canvas relative">
+                <div className="aspect-[3/4] overflow-hidden bg-brand-bg-2 relative">
                   <img
-                    src={col.img}
-                    alt={col.title}
-                    className="w-full h-full object-cover object-[center_15%] group-hover:scale-[1.03] transition-transform duration-700"
-                  />
-                  <span
-                    className="absolute top-3 left-3 w-4 h-4 rounded-full border border-brand-gold/60 shadow-sm"
-                    style={{ backgroundColor: col.hex }}
-                    title={col.hex}
+                    src={col.image.src}
+                    alt={col.image.alt}
+                    width={col.image.width}
+                    height={col.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
                   />
                 </div>
                 <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2 border-t border-brand-gold/20">
                   <div className="min-w-0">
-                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco block">
-                      {col.role}
+                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
+                      {col.subtitle}
                     </span>
                     <h3 className="font-display text-sm sm:text-base font-semibold text-brand-ivory mt-0.5 truncate">
                       {col.title}
@@ -252,9 +229,13 @@ export const Home: React.FC = () => {
         <div className="bg-brand-oxblood/25 text-brand-ivory grid grid-cols-1 lg:grid-cols-12 border border-brand-gold/30">
           <div className="lg:col-span-7 relative min-h-[320px] sm:min-h-[460px] overflow-hidden">
             <img
-              src="/images/collection-oxblood.jpg"
-              alt="BENNYZ Oxblood & Forest Green Heritage Palette"
-              className="w-full h-full object-cover object-[center_15%]"
+              src="/images/products/bollywood-black-back.webp"
+              alt="Vintage Bollywood Black Tee back artwork"
+              width={656}
+              height={715}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-center"
             />
           </div>
 
@@ -373,41 +354,49 @@ export const Home: React.FC = () => {
               className="md:col-span-6 group relative overflow-hidden border border-brand-gold/25 bg-brand-obsidian aspect-[3/4] md:aspect-auto md:min-h-[480px]"
             >
               <img
-                src={LOOKBOOK_LOOKS[1].image}
-                alt={LOOKBOOK_LOOKS[1].title}
-                className="w-full h-full object-cover object-[center_15%] group-hover:scale-[1.02] transition-transform duration-700"
+                src={PRODUCTS[0].images.back.src}
+                alt={PRODUCTS[0].images.back.alt}
+                width={PRODUCTS[0].images.back.width}
+                height={PRODUCTS[0].images.back.height}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
               />
-              <div className="absolute inset-x-0 bottom-0 p-5 bg-brand-obsidian/90 border-t border-brand-gold/25 text-brand-ivory flex items-center justify-between gap-4">
+              <div className="absolute inset-x-0 bottom-0 p-5 bg-brand-bg/90 border-t border-brand-gold/25 text-brand-ivory flex items-center justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold block">
-                    {LOOKBOOK_LOOKS[1].edition}
+                    {PRODUCTS[0].collection}
                   </span>
-                  <p className="text-sm font-medium mt-0.5">{LOOKBOOK_LOOKS[1].title}</p>
+                  <p className="text-sm font-medium mt-0.5">{PRODUCTS[0].name}</p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-brand-gold shrink-0" />
               </div>
             </Link>
 
             <div className="md:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-6">
-              {[LOOKBOOK_LOOKS[2], LOOKBOOK_LOOKS[3]].map((look) => (
+              {[PRODUCTS[1], PRODUCTS[2]].map((item) => (
                 <Link
-                  key={look.id}
-                  to="/lookbook"
-                  className="group border border-brand-gold/25 bg-brand-surface flex flex-col overflow-hidden hover:border-brand-gold transition-colors"
+                  key={item.id}
+                  to={`/product/${item.slug}`}
+                  className="group border border-brand-gold/25 bg-brand-card flex flex-col overflow-hidden hover:border-brand-gold transition-colors"
                 >
-                  <div className="aspect-[3/4] overflow-hidden bg-brand-obsidian">
+                  <div className="aspect-[3/4] overflow-hidden bg-brand-bg-2">
                     <img
-                      src={look.image}
-                      alt={look.title}
-                      className="w-full h-full object-cover object-[center_15%] group-hover:scale-[1.02] transition-transform duration-700"
+                      src={item.images.back.src}
+                      alt={item.images.back.alt}
+                      width={item.images.back.width}
+                      height={item.images.back.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
                     />
                   </div>
                   <div className="p-3.5 sm:p-4 space-y-1 border-t border-brand-gold/20">
                     <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-brand-gold block">
-                      {look.edition}
+                      {item.collection}
                     </span>
                     <h3 className="text-xs sm:text-sm font-medium text-brand-ivory group-hover:text-brand-gold transition-colors">
-                      {look.title}
+                      {item.name}
                     </h3>
                   </div>
                 </Link>
