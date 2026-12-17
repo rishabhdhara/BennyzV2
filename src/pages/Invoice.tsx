@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { BennyzLogo } from '../components/BennyzLogo';
 import { formatPrice } from '../utils/formatters';
 import { TERMS_META } from '../data/termsContent';
+import { Seo } from '../components/Seo';
 
 interface InvoiceOrderData {
   order_number: string;
@@ -26,7 +27,6 @@ interface InvoiceOrderData {
   tax_amount: number;
   gst_rate_percent: number;
   total: number;
-  is_demo?: boolean;
   created_at: string;
   order_items: Array<{
     id: string;
@@ -53,18 +53,6 @@ export const Invoice: React.FC = () => {
   const fetchInvoice = async (contact: string) => {
     setLoading(true);
     setError(null);
-
-    // Check sessionStorage cache first (useful right after checkout or in demo mode)
-    try {
-      const cached = sessionStorage.getItem(`bennyz_order_cache_${orderNumber}`);
-      if (cached) {
-        setOrder(JSON.parse(cached) as InvoiceOrderData);
-        setLoading(false);
-        return;
-      }
-    } catch {
-      // ignore storage errors
-    }
 
     try {
       const headers: Record<string, string> = {};
@@ -101,7 +89,7 @@ export const Invoice: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center text-xs text-brand-secondary-text">
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center text-xs text-brand-muted">
         Loading invoice {orderNumber}...
       </div>
     );
@@ -110,23 +98,24 @@ export const Invoice: React.FC = () => {
   if (!order) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 space-y-6">
-        <Link to="/track-order" className="inline-flex items-center gap-1.5 text-xs text-brand-tobacco hover:text-brand-gold">
+        <Seo title={`Invoice ${orderNumber}`} description="View or print your BENNYZ order invoice." />
+        <Link to="/track-order" className="inline-flex items-center gap-1.5 text-xs text-brand-muted hover:text-brand-gold">
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Order Tracking</span>
         </Link>
 
-        <div className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-4">
+        <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4">
           <h1 className="font-display text-2xl font-semibold text-brand-ivory">
             View Invoice ({orderNumber})
           </h1>
           {error && (
-            <div className="bg-brand-oxblood/45 border border-brand-copper/60 p-3 flex items-start gap-2 text-xs text-brand-ivory">
+            <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded p-3 flex items-start gap-2 text-xs text-brand-ivory">
               <AlertCircle className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
           <form onSubmit={handleVerifySubmit} className="space-y-3">
-            <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco block">
+            <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
               Order Email or 10-Digit Mobile
             </label>
             <input
@@ -135,12 +124,9 @@ export const Invoice: React.FC = () => {
               value={contactInput}
               onChange={(e) => setContactInput(e.target.value)}
               placeholder="you@example.com or 9876543210"
-              className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+              className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
             />
-            <button
-              type="submit"
-              className="w-full py-3 bg-brand-gold text-brand-obsidian text-xs uppercase tracking-[0.15em] font-semibold hover:bg-brand-tobacco transition-colors"
-            >
+            <button type="submit" className="w-full bennyz-btn-primary py-3">
               Verify &amp; Load Invoice
             </button>
           </form>
@@ -153,7 +139,8 @@ export const Invoice: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
-      {/* Top Action Bar (hidden when printing) */}
+      <Seo title={`Invoice ${order.invoice_number || order.order_number}`} description="BENNYZ tax/retail invoice." />
+
       <div className="no-print flex flex-wrap items-center justify-between gap-4">
         <Link
           to={`/track-order?order=${encodeURIComponent(order.order_number)}`}
@@ -163,27 +150,21 @@ export const Invoice: React.FC = () => {
           <span>Track Order</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-gold text-brand-obsidian text-xs uppercase tracking-[0.15em] font-semibold hover:bg-brand-tobacco transition-colors"
-        >
+        <button type="button" onClick={() => window.print()} className="bennyz-btn-primary py-2.5 px-5">
           <Printer className="w-4 h-4" />
           <span>Print / Save PDF</span>
         </button>
       </div>
 
-      {/* Printable Invoice Sheet (Forest Luxury Vintage Parchment Ledger on screen, white on print) */}
-      <div className="print-sheet bg-brand-surface border border-brand-gold/40 p-6 sm:p-10 space-y-8 text-xs text-brand-ivory print:bg-white print:text-black">
-        {/* Invoice Header */}
+      <div className="print-sheet bg-brand-card border border-brand-gold/40 rounded-xl p-6 sm:p-10 space-y-8 text-xs text-brand-ivory print:bg-white print:text-black">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-brand-gold/30 pb-6">
           <div className="space-y-2">
-            <BennyzLogo variant="light" height={34} className="print:hidden" />
-            <BennyzLogo variant="ink" height={34} className="hidden print:block" />
+            <BennyzLogo variant="ivory" size="md" className="print:hidden" />
+            <BennyzLogo variant="ink" size="md" className="hidden print:block" />
             <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-brand-gold">
               {TERMS_META.tagline}
             </p>
-            <div className="text-[11px] text-brand-tobacco space-y-0.5 pt-1 print:text-neutral-700">
+            <div className="text-[11px] text-brand-muted space-y-0.5 pt-1 print:text-neutral-700">
               <p>{TERMS_META.legalBusinessName}</p>
               <p>{TERMS_META.businessAddress}</p>
               <p>GSTIN: {TERMS_META.gstin}</p>
@@ -192,15 +173,15 @@ export const Invoice: React.FC = () => {
 
           <div className="sm:text-right space-y-1">
             <h1 className="font-display text-2xl font-semibold text-brand-gold print:text-black">
-              {order.is_demo ? 'DEMO INVOICE' : 'TAX / RETAIL INVOICE'}
+              TAX / RETAIL INVOICE
             </h1>
             <p className="font-mono text-brand-ivory font-medium print:text-black">
               Invoice No: {order.invoice_number || `INV-${order.order_number}`}
             </p>
-            <p className="font-mono text-brand-tobacco print:text-neutral-700">
+            <p className="font-mono text-brand-muted print:text-neutral-700">
               Order No: {order.order_number}
             </p>
-            <p className="text-brand-tobacco print:text-neutral-700">
+            <p className="text-brand-muted print:text-neutral-700">
               Date:{' '}
               {new Date(order.created_at).toLocaleDateString('en-IN', {
                 year: 'numeric',
@@ -211,18 +192,19 @@ export const Invoice: React.FC = () => {
           </div>
         </div>
 
-        {/* Addresses & Payment Meta */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-b border-brand-gold/25 pb-6">
           <div className="space-y-1">
             <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-gold block">
               Billed To
             </span>
             <p className="font-semibold text-brand-ivory print:text-black">{billing.fullName || order.customer_name}</p>
-            <p className="text-brand-tobacco print:text-neutral-700">{billing.street}</p>
-            <p className="text-brand-tobacco print:text-neutral-700">
+            <p className="text-brand-muted print:text-neutral-700">{billing.street}</p>
+            <p className="text-brand-muted print:text-neutral-700">
               {billing.city}, {billing.state} {billing.pinCode}
             </p>
-            <p className="text-brand-tobacco print:text-neutral-700">+91 {billing.phone || order.customer_phone}</p>
+            {billing.phone || order.customer_phone ? (
+              <p className="text-brand-muted print:text-neutral-700">+91 {billing.phone || order.customer_phone}</p>
+            ) : null}
             {order.customer_gstin && (
               <p className="font-mono text-brand-ivory pt-1 print:text-black">GSTIN: {order.customer_gstin}</p>
             )}
@@ -233,11 +215,13 @@ export const Invoice: React.FC = () => {
               Shipped To
             </span>
             <p className="font-semibold text-brand-ivory print:text-black">{order.shipping_address.fullName || order.customer_name}</p>
-            <p className="text-brand-tobacco print:text-neutral-700">{order.shipping_address.street}</p>
-            <p className="text-brand-tobacco print:text-neutral-700">
+            <p className="text-brand-muted print:text-neutral-700">{order.shipping_address.street}</p>
+            <p className="text-brand-muted print:text-neutral-700">
               {order.shipping_address.city}, {order.shipping_address.state} {order.shipping_address.pinCode}
             </p>
-            <p className="text-brand-tobacco print:text-neutral-700">{order.customer_email}</p>
+            {order.customer_email && (
+              <p className="text-brand-muted print:text-neutral-700">{order.customer_email}</p>
+            )}
           </div>
 
           <div className="space-y-1">
@@ -247,18 +231,17 @@ export const Invoice: React.FC = () => {
             <p className="text-brand-ivory uppercase font-medium print:text-black">
               Method: {order.payment_method}
             </p>
-            <p className="text-brand-tobacco uppercase print:text-neutral-700">
+            <p className="text-brand-muted uppercase print:text-neutral-700">
               Status: {order.payment_status}
             </p>
             {order.razorpay_payment_id && (
-              <p className="font-mono text-[11px] text-brand-tobacco break-all print:text-neutral-700">
+              <p className="font-mono text-[11px] text-brand-muted break-all print:text-neutral-700">
                 Ref: {order.razorpay_payment_id}
               </p>
             )}
           </div>
         </div>
 
-        {/* Itemized Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -275,9 +258,9 @@ export const Invoice: React.FC = () => {
                 <tr key={item.id}>
                   <td className="py-3 pr-4 font-medium text-brand-ivory print:text-black">
                     {item.product_name}
-                    {item.fit ? <span className="text-brand-tobacco font-normal print:text-neutral-600"> · {item.fit} Fit</span> : null}
+                    {item.fit ? <span className="text-brand-muted font-normal print:text-neutral-600"> · {item.fit}</span> : null}
                   </td>
-                  <td className="py-3 px-3 text-brand-tobacco print:text-neutral-700">
+                  <td className="py-3 px-3 text-brand-muted print:text-neutral-700">
                     {item.color_name ? `${item.color_name}, ` : ''}
                     {item.size}
                   </td>
@@ -294,10 +277,9 @@ export const Invoice: React.FC = () => {
           </table>
         </div>
 
-        {/* Totals Breakdown */}
         <div className="flex justify-end border-t border-brand-gold/30 pt-6">
           <div className="w-full sm:w-72 space-y-2 text-xs">
-            <div className="flex justify-between text-brand-tobacco">
+            <div className="flex justify-between text-brand-muted">
               <span>Subtotal</span>
               <span className="font-mono text-brand-ivory print:text-black">{formatPrice(order.subtotal)}</span>
             </div>
@@ -307,17 +289,17 @@ export const Invoice: React.FC = () => {
                 <span className="font-mono">-{formatPrice(order.discount)}</span>
               </div>
             )}
-            <div className="flex justify-between text-brand-tobacco">
+            <div className="flex justify-between text-brand-muted">
               <span>Shipping</span>
               <span className="font-mono">
                 {order.shipping_fee === 0 ? '₹0' : formatPrice(order.shipping_fee)}
               </span>
             </div>
-            <div className="flex justify-between text-brand-tobacco pt-2 border-t border-dashed border-brand-border">
+            <div className="flex justify-between text-brand-muted pt-2 border-t border-dashed border-brand-border">
               <span>Taxable Value</span>
               <span className="font-mono">₹{Number(order.taxable_amount || 0).toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-brand-tobacco">
+            <div className="flex justify-between text-brand-muted">
               <span>GST ({order.gst_rate_percent || 5}% incl.)</span>
               <span className="font-mono">₹{Number(order.tax_amount || 0).toFixed(2)}</span>
             </div>
@@ -328,7 +310,7 @@ export const Invoice: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-[11px] text-brand-tobacco border-t border-brand-border pt-4 leading-relaxed print:text-neutral-600">
+        <p className="text-[11px] text-brand-muted border-t border-brand-border pt-4 leading-relaxed print:text-neutral-600">
           Computer-generated invoice for BENNYZ. Verify seller legal entity name, GSTIN, and applicable HSN/GST slab before production tax filing.
         </p>
       </div>

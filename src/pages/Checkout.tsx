@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatPrice, checkIndianPinCode } from '../utils/formatters';
 import { loadRazorpayScript, RazorpaySuccessResponse } from '../utils/razorpay';
 import { PaymentMethod, ShippingAddress } from '../types';
+import { Seo } from '../components/Seo';
 import {
   ArrowRight,
   CheckCircle2,
@@ -33,7 +34,6 @@ interface OrderConfirmation {
   invoiceNumber: string;
   paymentId?: string;
   razorpayOrderId?: string;
-  isDemo: boolean;
   date: string;
   address: ShippingAddress;
   billingAddress: ShippingAddress;
@@ -55,22 +55,25 @@ export const Checkout: React.FC = () => {
   const navigate = useNavigate();
 
   const [razorpayKeyId, setRazorpayKeyId] = useState<string>(ENV_RAZORPAY_KEY_ID);
-  const [razorpayMode, setRazorpayMode] = useState<'demo' | 'test' | 'live'>(
+  const [razorpayMode, setRazorpayMode] = useState<'cod_only' | 'test' | 'live'>(
     ENV_RAZORPAY_KEY_ID
       ? ENV_RAZORPAY_KEY_ID.startsWith('rzp_test_')
         ? 'test'
         : 'live'
-      : 'demo'
+      : 'cod_only'
   );
 
-  // Check server payment readiness (/api/payment-config) in case keys are set on Vercel server env
+  // Check server payment readiness (/api/payment-config)
   useEffect(() => {
     fetch('/api/payment-config')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.razorpayEnabled && data?.keyId) {
           setRazorpayKeyId(data.keyId);
-          setRazorpayMode(data.mode || (data.keyId.startsWith('rzp_test_') ? 'test' : 'live'));
+          setRazorpayMode(data.mode === 'test' ? 'test' : 'live');
+        } else {
+          setRazorpayKeyId('');
+          setRazorpayMode('cod_only');
         }
       })
       .catch(() => {
@@ -88,7 +91,7 @@ export const Checkout: React.FC = () => {
     street: '',
     apartment: '',
     city: '',
-    state: 'Karnataka',
+    state: 'Maharashtra',
     pinCode: '',
   });
 
@@ -100,7 +103,7 @@ export const Checkout: React.FC = () => {
     street: '',
     apartment: '',
     city: '',
-    state: 'Karnataka',
+    state: 'Maharashtra',
     pinCode: '',
   });
   const [customerGstin, setCustomerGstin] = useState('');
@@ -114,12 +117,22 @@ export const Checkout: React.FC = () => {
       phone: prev.phone || profile?.phone || (user?.user_metadata?.phone as string) || '',
       street: prev.street || profile?.default_address?.street || '',
       city: prev.city || profile?.default_address?.city || '',
-      state: prev.state || profile?.default_address?.state || 'Karnataka',
+      state: prev.state || profile?.default_address?.state || 'Maharashtra',
       pinCode: prev.pinCode || profile?.default_address?.pinCode || '',
     }));
   }, [user, profile]);
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    ENV_RAZORPAY_KEY_ID ? 'upi' : 'cod'
+  );
+
+  // When Razorpay is unavailable, restrict selection to Cash on Delivery
+  useEffect(() => {
+    if (!isRazorpayConfigured && paymentMethod !== 'cod') {
+      setPaymentMethod('cod');
+    }
+  }, [isRazorpayConfigured, paymentMethod]);
+
   const [pinFeedback, setPinFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -171,7 +184,6 @@ export const Checkout: React.FC = () => {
   const finalizeOrderScreen = (params: {
     orderId: string;
     invoiceNumber: string;
-    isDemo: boolean;
     paymentId?: string;
     razorpayOrderId?: string;
   }) => {
@@ -180,7 +192,6 @@ export const Checkout: React.FC = () => {
       invoiceNumber: params.invoiceNumber,
       paymentId: params.paymentId,
       razorpayOrderId: params.razorpayOrderId,
-      isDemo: params.isDemo,
       date: new Date().toLocaleDateString('en-IN', {
         year: 'numeric',
         month: 'long',
@@ -200,80 +211,10 @@ export const Checkout: React.FC = () => {
       paymentMethod,
     };
 
-    try {
-      sessionStorage.setItem(
-        `bennyz_order_cache_${params.orderId}`,
-        JSON.stringify({
-          order_number: params.orderId,
-          invoice_number: params.invoiceNumber,
-          customer_email: summary.address.email,
-          customer_name: summary.address.fullName,
-          customer_phone: summary.address.phone,
-          shipping_address: summary.address,
-          billing_address: summary.billingAddress,
-          customer_gstin: summary.customerGstin,
-          payment_method: summary.paymentMethod,
-          payment_status: params.isDemo ? 'demo' : paymentMethod === 'cod' ? 'cod_pending' : 'paid',
-          order_status: 'confirmed',
-          razorpay_order_id: params.razorpayOrderId || null,
-          razorpay_payment_id: params.paymentId || null,
-          discount_code: discountCode || null,
-          subtotal: summary.subtotal,
-          discount: summary.discount,
-          shipping_fee: summary.shippingFee,
-          taxable_amount: summary.taxableAmount,
-          tax_amount: summary.taxAmount,
-          gst_rate_percent: summary.gstRatePercent,
-          total: summary.total,
-          courier_name: '',
-          tracking_number: '',
-          tracking_url: '',
-          estimated_delivery: '',
-          is_demo: params.isDemo,
-          created_at: new Date().toISOString(),
-          status_history: [
-            {
-              status: 'confirmed',
-              label: params.isDemo
-                ? 'Demo Order Placed'
-                : paymentMethod === 'cod'
-                ? 'Order Confirmed (Cash on Delivery)'
-                : 'Order Confirmed & Payment Verified',
-              timestamp: new Date().toISOString(),
-              note: params.paymentId ? `Razorpay Payment ID: ${params.paymentId}` : undefined,
-            },
-          ],
-          order_items: summary.items.map((it) => ({
-            id: it.id,
-            product_name: it.name,
-            fit: it.collection,
-            color_name: it.color.name,
-            size: it.size,
-            quantity: it.quantity,
-            unit_price: it.price,
-            line_total: it.price * it.quantity,
-          })),
-        })
-      );
-    } catch {
-      // ignore storage errors
-    }
-
     setCompletedOrder(summary);
     clearCart();
     setIsSubmitting(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleDemoOrder = () => {
-    setTimeout(() => {
-      const orderId = `BENNYZ-DEMO-${Math.floor(100000 + Math.random() * 900000)}`;
-      finalizeOrderScreen({
-        orderId,
-        invoiceNumber: `INV-DEMO-${orderId.slice(-6)}`,
-        isDemo: true,
-      });
-    }, 450);
   };
 
   const handleCodOrder = async () => {
@@ -297,7 +238,6 @@ export const Checkout: React.FC = () => {
     finalizeOrderScreen({
       orderId: data.orderNumber,
       invoiceNumber: data.invoiceNumber || `INV-BZ-${data.orderNumber.slice(-6)}`,
-      isDemo: false,
     });
   };
 
@@ -329,7 +269,7 @@ export const Checkout: React.FC = () => {
       amount: orderData.amount,
       currency: orderData.currency || 'INR',
       name: 'BENNYZ',
-      description: 'Built for your everyday.',
+      description: 'BENNYZ — WEAR THE VIBES',
       order_id: orderData.orderId,
       prefill: {
         name: address.fullName,
@@ -337,12 +277,12 @@ export const Checkout: React.FC = () => {
         contact: `+91${address.phone}`,
       },
       method: {
-        upi: paymentMethod === 'upi' || true,
-        card: paymentMethod === 'card' || true,
-        netbanking: paymentMethod === 'netbanking' || true,
+        upi: true,
+        card: true,
+        netbanking: true,
       },
       theme: {
-        color: '#171717',
+        color: '#07180F',
       },
       handler: async (response: RazorpaySuccessResponse) => {
         try {
@@ -372,7 +312,6 @@ export const Checkout: React.FC = () => {
             invoiceNumber: verifyData.invoiceNumber || `INV-BZ-${verifyData.orderNumber.slice(-6)}`,
             paymentId: verifyData.razorpayPaymentId,
             razorpayOrderId: verifyData.razorpayOrderId,
-            isDemo: false,
           });
         } catch (err) {
           setCheckoutError(
@@ -415,14 +354,14 @@ export const Checkout: React.FC = () => {
       return;
     }
 
+    if (!isRazorpayConfigured && paymentMethod !== 'cod') {
+      setCheckoutError('Online payments are not available yet. Please select Cash on Delivery.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      if (!isRazorpayConfigured) {
-        handleDemoOrder();
-        return;
-      }
-
       if (paymentMethod === 'cod') {
         await handleCodOrder();
       } else {
@@ -440,53 +379,42 @@ export const Checkout: React.FC = () => {
 
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-        <div className="bg-brand-surface border border-brand-gold/35 p-6 sm:p-10 space-y-8">
+        <Seo title="Order Confirmed" description="Your BENNYZ order confirmation and invoice." />
+        <div className="bg-brand-card border border-brand-gold/35 rounded-xl p-6 sm:p-10 space-y-8">
           <div className="text-center space-y-3 pb-6 border-b border-brand-border">
             <CheckCircle2 className="w-10 h-10 text-brand-gold mx-auto" />
             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-              {completedOrder.isDemo ? 'Demo Order Summary (No Payment Charged)' : 'Order Confirmed'}
+              Order Confirmed
             </span>
-            <h1 className="font-display text-3xl font-semibold text-brand-ivory">
-              {completedOrder.isDemo ? 'Demo Checkout Complete' : 'Thank You for Your Order'}
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory">
+              Thank You for Your Order
             </h1>
-            <p className="text-xs text-brand-tobacco max-w-md mx-auto leading-relaxed">
-              {completedOrder.isDemo
-                ? `Simulated demo order for ${completedOrder.address.email}. Add your Razorpay keys to process live UPI, card, and net banking payments.`
-                : `Confirmation and billing details generated for ${completedOrder.address.email}.`}
+            <p className="text-xs text-brand-muted max-w-md mx-auto leading-relaxed">
+              Confirmation and billing details generated for {completedOrder.address.email}.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-brand-obsidian border border-brand-gold/25 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-brand-bg border border-brand-gold/25 rounded-lg text-xs">
             <div>
-              <span className="text-[10px] font-mono text-brand-tobacco uppercase block">
-                Order ID
-              </span>
+              <span className="text-[10px] font-mono text-brand-muted uppercase block">Order ID</span>
               <strong className="text-brand-gold font-mono">{completedOrder.orderId}</strong>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-brand-tobacco uppercase block">
-                Invoice No.
-              </span>
+              <span className="text-[10px] font-mono text-brand-muted uppercase block">Invoice No.</span>
               <strong className="text-brand-ivory font-mono">{completedOrder.invoiceNumber}</strong>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-brand-tobacco uppercase block">
-                Method
-              </span>
-              <span className="text-brand-ivory uppercase font-medium">
-                {completedOrder.paymentMethod}
-              </span>
+              <span className="text-[10px] font-mono text-brand-muted uppercase block">Method</span>
+              <span className="text-brand-ivory uppercase font-medium">{completedOrder.paymentMethod}</span>
             </div>
             <div>
-              <span className="text-[10px] font-mono text-brand-tobacco uppercase block">
-                Total
-              </span>
+              <span className="text-[10px] font-mono text-brand-muted uppercase block">Total</span>
               <strong className="text-brand-gold">{formatPrice(completedOrder.total)}</strong>
             </div>
           </div>
 
           {completedOrder.paymentId && (
-            <div className="p-3 bg-brand-obsidian border border-brand-gold/35 text-xs text-brand-ivory font-mono flex flex-wrap justify-between gap-2">
+            <div className="p-3 bg-brand-bg border border-brand-gold/35 rounded text-xs text-brand-ivory font-mono flex flex-wrap justify-between gap-2">
               <span>Razorpay Payment ID: {completedOrder.paymentId}</span>
               {completedOrder.razorpayOrderId && <span>Order Ref: {completedOrder.razorpayOrderId}</span>}
             </div>
@@ -503,12 +431,14 @@ export const Checkout: React.FC = () => {
                     <img
                       src={it.image}
                       alt={it.name}
-                      className="w-12 h-14 object-cover border border-brand-gold/25 bg-brand-obsidian"
+                      width={48}
+                      height={56}
+                      className="w-12 h-14 object-cover border border-brand-gold/25 bg-brand-bg rounded-sm"
                     />
                     <div>
                       <h3 className="font-medium text-brand-ivory">{it.name}</h3>
-                      <p className="text-[11px] text-brand-tobacco">
-                        {it.color.name} • Size {it.size} • Qty {it.quantity}
+                      <p className="text-[11px] text-brand-muted">
+                        {it.color.name} · Size {it.size} · Qty {it.quantity}
                       </p>
                     </div>
                   </div>
@@ -518,26 +448,18 @@ export const Checkout: React.FC = () => {
                 </div>
               ))}
             </div>
-            <div className="text-[11px] text-brand-tobacco flex flex-wrap justify-between gap-2 pt-1">
+            <div className="text-[11px] text-brand-muted flex flex-wrap justify-between gap-2 pt-1">
               <span>Taxable Value: {formatPrice(completedOrder.taxableAmount)}</span>
-              <span>
-                GST ({completedOrder.gstRatePercent}% incl.): ₹{completedOrder.taxAmount.toFixed(2)}
-              </span>
+              <span>GST ({completedOrder.gstRatePercent}% incl.): ₹{completedOrder.taxAmount.toFixed(2)}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Link
-              to={invoiceUrl}
-              className="py-3.5 bg-brand-gold text-brand-obsidian text-xs tracking-[0.15em] uppercase font-semibold text-center hover:bg-brand-tobacco transition-colors inline-flex items-center justify-center gap-2"
-            >
+            <Link to={invoiceUrl} className="bennyz-btn-primary py-3.5">
               <FileText className="w-4 h-4" />
               <span>View / Print Invoice</span>
             </Link>
-            <Link
-              to={trackUrl}
-              className="py-3.5 border border-brand-gold/50 text-brand-gold text-xs tracking-[0.15em] uppercase font-medium text-center hover:bg-brand-gold hover:text-brand-obsidian transition-colors inline-flex items-center justify-center gap-2"
-            >
+            <Link to={trackUrl} className="bennyz-btn-outline py-3.5">
               <Package className="w-4 h-4" />
               <span>Track Order</span>
             </Link>
@@ -549,9 +471,20 @@ export const Checkout: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
-      {/* Status Banner */}
+      <Seo title="Checkout" description="Complete your BENNYZ order with Cash on Delivery or Razorpay." />
+
+      <div className="border-b border-brand-gold/25 pb-4">
+        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
+          BENNYZ Checkout
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory mt-1">
+          Shipping &amp; Payment
+        </h1>
+      </div>
+
+      {/* Payment Status Banner */}
       {isRazorpayConfigured ? (
-        <div className="bg-brand-surface border border-brand-gold/30 p-4 flex items-start gap-3 text-xs">
+        <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-4 flex items-start gap-3 text-xs">
           <Lock className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-mono uppercase tracking-[0.14em] text-[10px] font-semibold text-brand-ivory">
@@ -559,45 +492,40 @@ export const Checkout: React.FC = () => {
                 ? 'Razorpay Test Mode Active (UPI / Cards / Net Banking)'
                 : 'Razorpay Checkout Enabled (UPI / Cards / Net Banking)'}
             </p>
-            <p className="text-brand-tobacco leading-relaxed">
+            <p className="text-brand-muted leading-relaxed">
               {isTestModeKey
                 ? 'Test mode active. In the Razorpay popup, choose UPI and test using success@razorpay without charging real funds.'
-                : 'Secured by Razorpay Checkout with server-side order creation, HMAC verification, and automated invoice generation.'}
+                : 'Secured by Razorpay Checkout with server-side order creation, signature verification, and automated invoice generation.'}
             </p>
           </div>
         </div>
       ) : (
-        <div className="bg-brand-surface border border-brand-gold/30 p-4 flex items-start gap-3 text-xs">
+        <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-4 flex items-start gap-3 text-xs">
           <Info className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-mono uppercase tracking-[0.14em] text-[10px] font-semibold text-brand-ivory">
-              Demo Checkout — Razorpay Keys Not Configured Yet
+              Online payments are not available yet
             </p>
-            <p className="text-brand-tobacco leading-relaxed">
-              Add <code className="font-mono text-brand-gold">RAZORPAY_KEY_ID</code>,{' '}
-              <code className="font-mono text-brand-gold">RAZORPAY_KEY_SECRET</code>, and{' '}
-              <code className="font-mono text-brand-gold">SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Environment Variables to activate live UPI, Card, and Net Banking billing. Until then, submitting generates a clearly labelled demo order and demo invoice.
+            <p className="text-brand-muted leading-relaxed">
+              Cash on Delivery (COD) is available for eligible orders across India.
             </p>
           </div>
         </div>
       )}
 
       {checkoutError && (
-        <div className="bg-brand-oxblood/45 border border-brand-copper/60 p-4 flex items-start gap-3 text-xs text-brand-ivory">
+        <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-xl p-4 flex items-start gap-3 text-xs text-brand-ivory">
           <AlertCircle className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
           <span>{checkoutError}</span>
         </div>
       )}
 
       {cart.length === 0 ? (
-        <div className="bg-brand-surface border border-brand-gold/30 p-12 text-center space-y-4">
-          <h1 className="font-display text-2xl font-semibold text-brand-ivory">Your bag is empty</h1>
-          <p className="text-xs text-brand-tobacco">Add T-shirts to your bag before opening checkout.</p>
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-gold text-brand-obsidian font-semibold text-xs uppercase tracking-[0.15em]"
-          >
-            <span>Browse T-Shirts</span>
+        <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-12 text-center space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-brand-ivory">Your bag is empty</h2>
+          <p className="text-xs text-brand-muted">Add tees to your bag before opening checkout.</p>
+          <Link to="/shop" className="bennyz-btn-primary">
+            <span>Browse Tees</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -605,13 +533,13 @@ export const Checkout: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <form onSubmit={handleSubmitCheckout} className="lg:col-span-7 space-y-6">
             {/* 1. Contact */}
-            <div className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-4">
+            <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border pb-3">
                 <h2 className="text-xs font-mono uppercase tracking-[0.16em] font-semibold text-brand-gold">
                   1. Contact Information
                 </h2>
                 {user ? (
-                  <span className="text-[11px] text-brand-tobacco">Signed in as {user.email}</span>
+                  <span className="text-[11px] text-brand-muted">Signed in as {user.email}</span>
                 ) : (
                   <Link
                     to="/login?redirect=/checkout"
@@ -624,7 +552,7 @@ export const Checkout: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                     Full Name *
                   </label>
                   <input
@@ -633,11 +561,11 @@ export const Checkout: React.FC = () => {
                     value={address.fullName}
                     onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
                     placeholder="Full name"
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                     Email Address *
                   </label>
                   <input
@@ -646,16 +574,16 @@ export const Checkout: React.FC = () => {
                     value={address.email}
                     onChange={(e) => setAddress({ ...address, email: e.target.value })}
                     placeholder="you@example.com"
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                   Mobile Number *
                 </label>
                 <div className="flex">
-                  <span className="inline-flex items-center px-3 text-xs bg-brand-surface border border-r-0 border-brand-gold/30 text-brand-gold font-mono">
+                  <span className="inline-flex items-center px-3 text-xs bg-brand-bg-2 border border-r-0 border-brand-gold/30 rounded-l text-brand-gold font-mono">
                     +91
                   </span>
                   <input
@@ -665,19 +593,19 @@ export const Checkout: React.FC = () => {
                     value={address.phone}
                     onChange={(e) => setAddress({ ...address, phone: e.target.value.replace(/\D/g, '') })}
                     placeholder="10-digit number"
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded-r px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                   />
                 </div>
               </div>
             </div>
 
             {/* 2. Shipping */}
-            <div className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-4">
+            <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4">
               <h2 className="text-xs font-mono uppercase tracking-[0.16em] font-semibold text-brand-gold border-b border-brand-border pb-3">
                 2. Shipping Address
               </h2>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                   Street Address *
                 </label>
                 <input
@@ -686,11 +614,11 @@ export const Checkout: React.FC = () => {
                   value={address.street}
                   onChange={(e) => setAddress({ ...address, street: e.target.value })}
                   placeholder="House/Flat No., Building, Street"
-                  className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                  className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                   Landmark / Area (Optional)
                 </label>
                 <input
@@ -698,12 +626,12 @@ export const Checkout: React.FC = () => {
                   value={address.apartment}
                   onChange={(e) => setAddress({ ...address, apartment: e.target.value })}
                   placeholder="Apartment, suite, landmark"
-                  className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                  className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                     PIN Code *
                   </label>
                   <input
@@ -712,13 +640,13 @@ export const Checkout: React.FC = () => {
                     maxLength={6}
                     value={address.pinCode}
                     onChange={(e) => handlePinChange(e.target.value)}
-                    placeholder="560001"
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs font-mono text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                    placeholder="400001"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs font-mono text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                   />
                   {pinFeedback && <p className="text-[10px] text-brand-gold">{pinFeedback}</p>}
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                     City *
                   </label>
                   <input
@@ -726,18 +654,18 @@ export const Checkout: React.FC = () => {
                     required
                     value={address.city}
                     onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                    placeholder="City"
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                    placeholder="Mumbai"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                     State *
                   </label>
                   <select
                     value={address.state}
                     onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory focus:outline-none focus:border-brand-gold"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory focus:outline-none focus:border-brand-gold"
                   >
                     {INDIAN_STATES.map((st) => (
                       <option key={st} value={st}>{st}</option>
@@ -748,7 +676,7 @@ export const Checkout: React.FC = () => {
             </div>
 
             {/* 3. Billing Information */}
-            <div className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-4">
+            <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4">
               <h2 className="text-xs font-mono uppercase tracking-[0.16em] font-semibold text-brand-gold border-b border-brand-border pb-3">
                 3. Billing Details &amp; Invoice
               </h2>
@@ -774,7 +702,7 @@ export const Checkout: React.FC = () => {
                         setBillingAddress({ ...billingAddress, fullName: e.target.value })
                       }
                       placeholder="Billing Name / Company *"
-                      className="bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                      className="bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                     />
                     <input
                       type="tel"
@@ -788,7 +716,7 @@ export const Checkout: React.FC = () => {
                         })
                       }
                       placeholder="Billing Phone *"
-                      className="bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                      className="bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                     />
                   </div>
                   <input
@@ -799,7 +727,7 @@ export const Checkout: React.FC = () => {
                       setBillingAddress({ ...billingAddress, street: e.target.value })
                     }
                     placeholder="Billing Street Address *"
-                    className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
@@ -814,7 +742,7 @@ export const Checkout: React.FC = () => {
                         })
                       }
                       placeholder="PIN Code *"
-                      className="bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs font-mono text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                      className="bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs font-mono text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                     />
                     <input
                       type="text"
@@ -824,14 +752,14 @@ export const Checkout: React.FC = () => {
                         setBillingAddress({ ...billingAddress, city: e.target.value })
                       }
                       placeholder="City *"
-                      className="bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                      className="bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                     />
                     <select
                       value={billingAddress.state}
                       onChange={(e) =>
                         setBillingAddress({ ...billingAddress, state: e.target.value })
                       }
-                      className="bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory focus:outline-none focus:border-brand-gold"
+                      className="bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory focus:outline-none focus:border-brand-gold"
                     >
                       {INDIAN_STATES.map((st) => (
                         <option key={st} value={st}>{st}</option>
@@ -842,7 +770,7 @@ export const Checkout: React.FC = () => {
               )}
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco">
+                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
                   Customer GSTIN (Optional — for business tax invoice)
                 </label>
                 <input
@@ -850,45 +778,51 @@ export const Checkout: React.FC = () => {
                   maxLength={15}
                   value={customerGstin}
                   onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())}
-                  placeholder="e.g. 29ABCDE1234F1Z5"
-                  className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs font-mono uppercase text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+                  placeholder="e.g. 27ABCDE1234F1Z5"
+                  className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs font-mono uppercase text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                 />
               </div>
             </div>
 
             {/* 4. Payment Method */}
-            <div className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-4">
+            <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4">
               <div className="flex items-center justify-between border-b border-brand-border pb-3">
                 <h2 className="text-xs font-mono uppercase tracking-[0.16em] font-semibold text-brand-gold">
                   4. Payment Method
                 </h2>
-                <span className="text-[10px] font-mono uppercase text-brand-tobacco">
-                  {isRazorpayConfigured ? 'Razorpay Secured' : 'Demo Mode'}
+                <span className="text-[10px] font-mono uppercase text-brand-muted">
+                  {isRazorpayConfigured ? 'Razorpay + COD' : 'COD Only'}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { id: 'upi' as const, label: 'UPI (GPay / PhonePe / QR)', icon: Smartphone },
-                  { id: 'card' as const, label: 'Credit / Debit Card', icon: CreditCard },
-                  { id: 'netbanking' as const, label: 'Net Banking', icon: Landmark },
-                  { id: 'cod' as const, label: 'Cash on Delivery', icon: Banknote },
+                  { id: 'upi' as const, label: 'UPI (GPay / PhonePe / QR)', icon: Smartphone, online: true },
+                  { id: 'card' as const, label: 'Credit / Debit Card', icon: CreditCard, online: true },
+                  { id: 'netbanking' as const, label: 'Net Banking', icon: Landmark, online: true },
+                  { id: 'cod' as const, label: 'Cash on Delivery', icon: Banknote, online: false },
                 ].map((opt) => {
                   const Icon = opt.icon;
+                  const disabled = opt.online && !isRazorpayConfigured;
                   const active = paymentMethod === opt.id;
                   return (
                     <label
                       key={opt.id}
-                      className={`p-3.5 border cursor-pointer flex items-center justify-between transition-colors ${
-                        active ? 'border-brand-gold bg-brand-obsidian' : 'border-brand-border bg-brand-canvas'
+                      className={`p-3.5 border rounded-lg flex items-center justify-between transition-colors ${
+                        disabled
+                          ? 'border-brand-border/40 bg-brand-bg/40 opacity-50 cursor-not-allowed'
+                          : active
+                          ? 'border-brand-gold bg-brand-bg cursor-pointer'
+                          : 'border-brand-border bg-brand-bg-2 cursor-pointer hover:border-brand-gold/60'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <input
                           type="radio"
                           name="payment"
+                          disabled={disabled}
                           checked={active}
-                          onChange={() => setPaymentMethod(opt.id)}
+                          onChange={() => !disabled && setPaymentMethod(opt.id)}
                           className="accent-brand-gold"
                         />
                         <span className="text-xs font-medium text-brand-ivory">{opt.label}</span>
@@ -898,23 +832,21 @@ export const Checkout: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="text-[11px] text-brand-tobacco leading-relaxed">
+              <p className="text-[11px] text-brand-muted leading-relaxed">
                 {paymentMethod === 'cod'
-                  ? 'Pay in cash or UPI upon doorstep delivery.'
-                  : 'Complete payment securely inside the Razorpay popup using UPI QR, GPay, PhonePe, Paytm, Card, or Net Banking.'}
+                  ? 'Pay in cash or UPI upon doorstep delivery (subject to server COD limit).'
+                  : 'Complete payment securely inside the Razorpay popup using UPI, Card, or Net Banking.'}
               </p>
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-4 bg-brand-gold text-brand-obsidian text-xs tracking-[0.16em] uppercase font-semibold hover:bg-brand-tobacco transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full bennyz-btn-primary py-4 disabled:opacity-50"
             >
               <span>
                 {isSubmitting
                   ? 'Processing...'
-                  : !isRazorpayConfigured
-                  ? `Place Demo Order (${formatPrice(total)})`
                   : paymentMethod === 'cod'
                   ? `Place COD Order (${formatPrice(total)})`
                   : `Pay ${formatPrice(total)} with Razorpay`}
@@ -924,9 +856,9 @@ export const Checkout: React.FC = () => {
           </form>
 
           {/* Order Summary & Tax Breakdown */}
-          <div className="lg:col-span-5 bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-6 sticky top-24">
+          <div className="lg:col-span-5 bg-brand-card border border-brand-gold/35 rounded-xl p-6 sm:p-8 space-y-6 sticky top-24">
             <div className="flex justify-between items-center border-b border-brand-border pb-3">
-              <h2 className="font-display text-xl font-semibold text-brand-ivory">Billing Summary</h2>
+              <h2 className="font-display text-2xl font-semibold text-brand-ivory">Billing Summary</h2>
               <Link to="/cart" className="text-[11px] uppercase tracking-[0.14em] text-brand-gold hover:underline">
                 Edit Bag
               </Link>
@@ -936,11 +868,19 @@ export const Checkout: React.FC = () => {
               {cart.map((item) => (
                 <div key={item.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <img src={item.image} alt={item.name} className="w-12 h-14 object-cover border border-brand-gold/25 shrink-0 bg-brand-obsidian" />
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      width={48}
+                      height={56}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-12 h-14 object-cover border border-brand-gold/25 shrink-0 bg-brand-bg rounded-sm"
+                    />
                     <div>
                       <h3 className="text-xs font-medium text-brand-ivory line-clamp-1">{item.name}</h3>
-                      <p className="text-[11px] text-brand-tobacco">
-                        {item.color.name} • {item.size} • Qty {item.quantity}
+                      <p className="text-[11px] text-brand-muted">
+                        {item.color.name} · {item.size} · Qty {item.quantity}
                       </p>
                     </div>
                   </div>
@@ -951,7 +891,7 @@ export const Checkout: React.FC = () => {
               ))}
             </div>
 
-            <div className="space-y-2 text-xs text-brand-tobacco border-t border-brand-border pt-4">
+            <div className="space-y-2 text-xs text-brand-muted border-t border-brand-border pt-4">
               <div className="flex justify-between">
                 <span>Subtotal (incl. taxes)</span>
                 <span className="font-medium text-brand-ivory">{formatPrice(subtotal)}</span>
@@ -975,7 +915,7 @@ export const Checkout: React.FC = () => {
                 <span>₹{taxAmount.toFixed(2)}</span>
               </div>
               <div className="flex justify-between pt-3 border-t border-brand-border text-base font-semibold text-brand-ivory">
-                <span>{isRazorpayConfigured ? 'Total Payable' : 'Total (Demo)'}</span>
+                <span>Total Payable</span>
                 <span className="text-brand-gold">{formatPrice(total)}</span>
               </div>
             </div>

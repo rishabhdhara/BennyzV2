@@ -2,37 +2,44 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { BennyzLogo, BennyzMonogram } from '../components/BennyzLogo';
+import { OrnateDivider } from '../components/BrandOrnaments';
 import { BRAND_CONFIG } from '../data/siteConfig';
+import { Seo } from '../components/Seo';
 
 export const About: React.FC = () => {
   return (
     <div className="pb-20">
+      <Seo
+        title="About BENNYZ"
+        description="BENNYZ is a vintage-inspired streetwear and menswear label established in 2025 in Mumbai, India."
+      />
+
       {/* Editorial Intro */}
-      <section className="border-b border-brand-gold/25 bg-brand-forest">
+      <section className="border-b border-brand-gold/25 bg-brand-bg-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-              About BENNYZ
+            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-gold block">
+              About BENNYZ · Est. {BRAND_CONFIG.establishedYear}
             </span>
             <h1 className="font-display text-4xl sm:text-6xl font-semibold text-brand-ivory leading-[1.05]">
-              {BRAND_CONFIG.tagline}
+              More than a clothing brand — it&apos;s a culture.
             </h1>
-            <p className="text-sm text-brand-tobacco leading-relaxed max-w-lg">
-              BENNYZ is an independent men&apos;s T-shirt label fusing Rich Vintage Luxury with modern Streetwear proportions across Forest Green, Oxblood, Burnt Copper, and Midnight Blue.
+            <p className="text-sm text-brand-muted leading-relaxed max-w-lg">
+              BENNYZ blends vintage soul, modern streetwear, and timeless style. Based in {BRAND_CONFIG.city}, we craft pieces for dreamers, thinkers, and everyone who wears the vibes differently.
             </p>
-            <div className="pt-2">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-brand-gold text-brand-obsidian text-xs uppercase tracking-[0.16em] font-semibold hover:bg-brand-tobacco transition-colors"
-              >
-                <span>Shop T-Shirts</span>
+            <div className="pt-2 flex flex-wrap items-center gap-4">
+              <Link to="/shop" className="bennyz-btn-primary">
+                <span>Explore Shop</span>
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/collections" className="bennyz-btn-outline">
+                <span>Our Collections</span>
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] border border-brand-gold/30 overflow-hidden bg-brand-obsidian">
+            <div className="aspect-[4/3] border border-brand-gold/35 rounded-xl overflow-hidden bg-brand-bg">
               <img
                 src="/images/products/time-moves-forest-back.webp"
                 alt="Time Moves Forest Green Tee back artwork"
@@ -47,86 +54,75 @@ export const About: React.FC = () => {
         </div>
       </section>
 
-      {/* Design Focus */}
+      {/* Brand Manifesto */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-4">
             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-              Focus
+              Philosophy
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brand-ivory mt-1">
-              One garment, done properly.
+              {BRAND_CONFIG.tagline}
             </h2>
           </div>
 
-          <div className="md:col-span-8 space-y-4 text-sm text-brand-tobacco leading-relaxed">
+          <div className="md:col-span-8 space-y-4 text-sm text-brand-muted leading-relaxed">
             <p>
-              Instead of launching dozens of unrelated categories, BENNYZ concentrates on men&apos;s T-shirts — oversized cuts, boxy proportions, regular everyday blocks, clean minimal tees, and vintage garage graphics.
+              Every BENNYZ tee begins with a story — antique horology and botanical illustration, coastal rose archways, golden-era Bombay cinema, and classic varsity spirit.
             </p>
             <p>
-              Every piece is dyed and finished in our six-colour signature system — Forest Green, Oxblood, Burnt Copper, Antique Gold, Midnight Blue, and Tobacco Tan.
+              Anchored in deep forest green, warm ivory, antique gold, and burgundy, our pieces are designed for daily wear across India.
             </p>
           </div>
         </div>
 
-        {/* Three Fit Blocks */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-brand-border">
-          <div className="p-6 bg-brand-surface border border-brand-gold/25 space-y-2">
-            <span className="text-[10px] font-mono text-brand-gold uppercase tracking-[0.16em]">01</span>
-            <h3 className="font-display text-xl font-semibold text-brand-ivory">Oversized</h3>
-            <p className="text-xs text-brand-tobacco leading-relaxed">
-              Dropped shoulder line and generous torso room for an easy, relaxed silhouette.
-            </p>
-          </div>
-          <div className="p-6 bg-brand-surface border border-brand-gold/25 space-y-2">
-            <span className="text-[10px] font-mono text-brand-gold uppercase tracking-[0.16em]">02</span>
-            <h3 className="font-display text-xl font-semibold text-brand-ivory">Boxy</h3>
-            <p className="text-xs text-brand-tobacco leading-relaxed">
-              Squared chest width paired with a clean, slightly shorter hem that avoids fabric bunching.
-            </p>
-          </div>
-          <div className="p-6 bg-brand-surface border border-brand-gold/25 space-y-2">
-            <span className="text-[10px] font-mono text-brand-gold uppercase tracking-[0.16em]">03</span>
-            <h3 className="font-display text-xl font-semibold text-brand-ivory">Regular Fit</h3>
-            <p className="text-xs text-brand-tobacco leading-relaxed">
-              Classic shoulder placement and balanced drape suited to solo wear or layering.
-            </p>
-          </div>
+        {/* Four Stories */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-6 border-t border-brand-border">
+          {[
+            { num: '01', name: 'Premium', line: 'Timeless Elegance. In Every Detail.' },
+            { num: '02', name: 'Soft', line: 'Dream Bigger. Wear Better.' },
+            { num: '03', name: 'Vintage', line: 'Old Vibes. Forever Cool.' },
+            { num: '04', name: 'Old School', line: 'Classic. Always.' },
+          ].map((item) => (
+            <div key={item.num} className="p-6 bg-brand-card border border-brand-gold/25 rounded-xl space-y-2">
+              <span className="text-[10px] font-mono text-brand-gold uppercase tracking-[0.16em]">{item.num}</span>
+              <h3 className="font-display text-xl font-semibold text-brand-ivory">{item.name}</h3>
+              <p className="text-xs text-brand-muted leading-relaxed">{item.line}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Brand Wordmark & Identity System */}
+      {/* Brand Wordmark & Crest */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div className="border border-brand-gold/30 bg-brand-obsidian p-6 sm:p-10 space-y-6">
-          <div className="space-y-1">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-              Visual Identity &amp; Palette
-            </span>
-            <h2 className="font-display text-2xl font-semibold text-brand-ivory">
-              The OG BENNYZ Crest &amp; Wordmark
+        <div className="border border-brand-gold/35 bg-brand-bg-2 rounded-xl p-6 sm:p-10 space-y-6">
+          <OrnateDivider label="House Marks" />
+          <div className="text-center space-y-2">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brand-ivory">
+              The Script Wordmark &amp; NN Crest
             </h2>
-            <p className="text-xs text-brand-tobacco max-w-xl">
-              Signature serif wordmark integrated with the BENNYZ collar-crest monogram, paired with our Forest Green (#173B35), Oxblood (#702B3A), Burnt Copper (#A85F3D), Antique Gold (#C19A55), Midnight Blue (#263B5A), and Tobacco Tan (#C69B78) palette.
+            <p className="text-xs text-brand-muted max-w-xl mx-auto">
+              Paired across woven neck labels, chest embroidery, and printed editions from our Mumbai studio.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-8 bg-brand-forest border border-brand-gold/30 flex flex-col items-center justify-center gap-3">
-              <BennyzLogo variant="light" height={34} />
+            <div className="p-8 bg-brand-bg border border-brand-gold/30 rounded-lg flex flex-col items-center justify-center gap-3">
+              <BennyzLogo variant="ivory" size="md" />
               <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-gold">
-                Ivory on Forest Green
+                Ivory on Forest (#07180F)
               </span>
             </div>
-            <div className="p-8 bg-brand-midnight border border-brand-gold/30 flex flex-col items-center justify-center gap-3">
-              <BennyzLogo variant="gold" height={34} />
+            <div className="p-8 bg-brand-card border border-brand-gold/30 rounded-lg flex flex-col items-center justify-center gap-3">
+              <BennyzLogo variant="gold" size="md" />
               <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-ivory">
-                Gold on Midnight Blue
+                Gold on Card (#14271D)
               </span>
             </div>
-            <div className="p-8 bg-brand-oxblood border border-brand-gold/30 flex flex-col items-center justify-center gap-3">
-              <BennyzMonogram variant="gold" height={46} />
+            <div className="p-8 bg-brand-burgundy border border-brand-gold/30 rounded-lg flex flex-col items-center justify-center gap-3">
+              <BennyzMonogram variant="gold" height={42} />
               <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-ivory">
-                NN Crest on Oxblood
+                NN Crest on Burgundy (#77352F)
               </span>
             </div>
           </div>

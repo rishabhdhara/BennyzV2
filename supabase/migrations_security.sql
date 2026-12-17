@@ -48,3 +48,14 @@ create unique index if not exists orders_idempotency_key_uniq     on public.orde
 -- 5) Least privilege: customers may only READ their own orders, never write
 revoke all on public.orders, public.order_items from anon;
 revoke insert, update, delete on public.orders, public.order_items from authenticated;
+
+-- 6) Newsletter subscribers (server-only access via service_role)
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text unique not null,
+  source text not null default 'storefront',
+  created_at timestamptz not null default now()
+);
+alter table public.newsletter_subscribers enable row level security; -- no client policies
+revoke all on public.newsletter_subscribers from anon, authenticated;
+grant all on public.newsletter_subscribers to service_role;

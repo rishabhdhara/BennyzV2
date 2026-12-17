@@ -24,7 +24,7 @@ export default function handler(req: ApiRequest, res: ApiResponse) {
 
   const razorpayEnabled = Boolean(keyId && keySecret);
   const mode = !razorpayEnabled
-    ? 'demo'
+    ? 'cod_only'
     : keyId.startsWith('rzp_test_')
     ? 'test'
     : 'live';

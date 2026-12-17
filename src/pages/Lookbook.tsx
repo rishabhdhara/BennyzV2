@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LOOKBOOK_LOOKS, PRODUCTS } from '../data/products';
 import { ArrowRight, MapPin, Tag } from 'lucide-react';
 import { formatPrice } from '../utils/formatters';
+import { Seo } from '../components/Seo';
 
 export const Lookbook: React.FC = () => {
   const [activeLookId, setActiveLookId] = useState<string>(LOOKBOOK_LOOKS[0].id);
@@ -12,6 +13,7 @@ export const Lookbook: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">
+      <Seo title="Lookbook" description="Explore the BENNYZ editorial lookbook across all four collections." />
       <div className="max-w-2xl space-y-3">
         <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
           BENNYZ Lookbook

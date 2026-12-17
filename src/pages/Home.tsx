@@ -1,158 +1,223 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { PRODUCTS, COLLECTION_CARDS } from '../data/products';
+import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { PRODUCTS, COLLECTION_CARDS, LOOKBOOK_LOOKS } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { BRAND_CONFIG } from '../data/siteConfig';
+import { BennyzLogo } from '../components/BennyzLogo';
+import { ArchCard, BotanicalClockFiligree, FourPointStar, OrnateDivider } from '../components/BrandOrnaments';
+import { Seo } from '../components/Seo';
 
 export const Home: React.FC = () => {
   const newArrivals = PRODUCTS.filter((p) => p.isNewArrival).slice(0, 4);
   const bestsellers = PRODUCTS.filter((p) => p.isBestseller).slice(0, 4);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [newsletterError, setNewsletterError] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [newsletterFeedback, setNewsletterFeedback] = useState('');
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail.trim());
-    if (!valid) {
+    const email = newsletterEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       setNewsletterStatus('error');
-      setNewsletterError('Please enter a valid email address.');
+      setNewsletterFeedback('Please enter a valid email address.');
       return;
     }
-    setNewsletterStatus('success');
-    setNewsletterError('');
-    setNewsletterEmail('');
+
+    setNewsletterStatus('submitting');
+    setNewsletterFeedback('');
+
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNewsletterStatus('error');
+        setNewsletterFeedback(data.error || 'Newsletter signups are unavailable right now.');
+        return;
+      }
+      setNewsletterStatus('success');
+      setNewsletterFeedback(
+        data.alreadySubscribed
+          ? 'You are already subscribed to BENNYZ updates.'
+          : 'Subscribed. Thank you for joining BENNYZ.'
+      );
+      setNewsletterEmail('');
+    } catch {
+      setNewsletterStatus('error');
+      setNewsletterFeedback('Unable to reach the newsletter service right now.');
+    }
   };
 
   return (
-    <div className="bg-brand-canvas text-brand-ivory">
-      {/* 1. EDITORIAL CAMPAIGN HERO — Forest Green & Oxblood split */}
-      <section className="border-b border-brand-gold/25 bg-brand-forest">
-        {/* Desktop Split Campaign Layout */}
-        <div className="hidden lg:grid lg:grid-cols-12 min-h-[78vh]">
-          <div className="lg:col-span-5 flex flex-col justify-between px-10 xl:px-14 py-12 border-r border-brand-gold/25 bg-brand-forest">
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em]">
-              <span className="text-brand-gold font-medium">BENNYZ / VINTAGE LUXURY</span>
-              <span className="text-brand-tobacco font-medium">FOREST · OXBLOOD · COPPER</span>
+    <div className="bg-brand-bg text-brand-ivory">
+      <Seo
+        title="BENNYZ — Wear The Vibes | Vintage-Inspired Streetwear & Menswear"
+        description="BENNYZ — Wear The Vibes. Est. 2025 in Mumbai, India. Vintage-inspired streetwear and menswear tees across Premium, Soft, Vintage, and Old School collections."
+      />
+
+      {/* 1. EDITORIAL HERO */}
+      <section className="relative overflow-hidden border-b border-brand-gold/25 bg-brand-bg">
+        {/* Subtle cropped product artwork & pure SVG/CSS atmospheric framing (never fabricated photos) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute -left-24 top-1/2 -translate-y-1/2 w-[340px] h-[340px] text-brand-gold opacity-45">
+            <BotanicalClockFiligree className="w-full h-full" />
+          </div>
+          <div className="hidden lg:block absolute right-0 top-0 bottom-0 w-[38%] opacity-20 mix-blend-luminosity">
+            <img
+              src="/images/products/time-moves-forest-detail-3.webp"
+              alt=""
+              width={542}
+              height={474}
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-bg via-brand-bg/70 to-brand-bg/40" />
+          </div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,39,29,0.55)_0%,rgba(7,24,15,0.96)_72%)]" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+            {/* Left Editorial Side Line */}
+            <div className="hidden lg:flex lg:col-span-3 flex-col items-start gap-2.5 text-left">
+              <p className="font-display italic text-lg text-brand-ivory/90 leading-snug">
+                More than just
+                <br />
+                clothes.
+              </p>
+              <div className="flex items-center gap-2 text-brand-gold">
+                <FourPointStar className="w-3 h-3" />
+                <span className="h-px w-10 bg-brand-gold/55" />
+              </div>
             </div>
 
-            <div className="space-y-6 my-auto py-8">
-              <h1 className="font-display text-5xl xl:text-[62px] font-semibold tracking-tightest leading-[0.98] text-brand-ivory">
-                {BRAND_CONFIG.tagline}
+            {/* Center Wordmark & Tagline */}
+            <div className="lg:col-span-6 text-center space-y-5">
+              <OrnateDivider label={BRAND_CONFIG.descriptor} />
+
+              <h1 className="pt-2 pb-1">
+                <span className="sr-only">BENNYZ — WEAR THE VIBES</span>
+                <BennyzLogo variant="ivory" size="hero" />
+                <FourPointStar className="w-4 h-4 text-brand-gold inline-block align-top ml-2 mt-2" />
               </h1>
-              <p className="text-sm text-brand-tobacco leading-relaxed max-w-sm">
-                Heavyweight men&apos;s T-shirts rooted in our signature palette — Forest Green, Oxblood, Burnt Copper, and Midnight Blue.
+
+              <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.34em] text-brand-ivory/95">
+                {BRAND_CONFIG.tagline}
               </p>
 
-              <div className="pt-2 flex items-center gap-6">
-                <Link
-                  to="/shop"
-                  className="inline-flex items-center gap-3 px-7 py-4 bg-brand-gold text-brand-obsidian text-xs font-semibold tracking-[0.16em] uppercase hover:bg-brand-tobacco transition-colors"
-                >
-                  <span>SHOP T-SHIRTS</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/lookbook"
-                  className="text-xs font-medium uppercase tracking-[0.14em] text-brand-ivory underline underline-offset-4 hover:text-brand-gold transition-colors"
-                >
-                  Lookbook
+              <div className="pt-3 flex flex-wrap items-center justify-center gap-4">
+                <Link to="/shop" className="bennyz-btn-outline">
+                  <span>Explore Collection</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 border-t border-brand-gold/25 pt-4 gap-4 text-[11px]">
-              <Link to="/shop?collection=Forest+Green" className="group">
-                <span className="font-mono text-[10px] text-brand-gold block">01</span>
-                <span className="font-medium text-brand-ivory group-hover:text-brand-gold group-hover:underline">Forest Green</span>
-              </Link>
-              <Link to="/shop?collection=Oxblood" className="group">
-                <span className="font-mono text-[10px] text-brand-copper block">02</span>
-                <span className="font-medium text-brand-ivory group-hover:text-brand-gold group-hover:underline">Oxblood</span>
-              </Link>
-              <Link to="/shop?collection=Vintage" className="group">
-                <span className="font-mono text-[10px] text-brand-tobacco block">03</span>
-                <span className="font-medium text-brand-ivory group-hover:text-brand-gold group-hover:underline">Vintage Copper</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 relative overflow-hidden bg-brand-obsidian">
-            <img
-              src="/images/products/time-moves-forest-detail-3.webp"
-              alt="BENNYZ antique clock and botanical artwork detail on Forest Green tee"
-              width={542}
-              height={474}
-              loading="eager"
-              decoding="async"
-              className="w-full h-full object-cover object-center"
-            />
-            <div className="absolute bottom-6 left-6 bg-brand-obsidian/90 border border-brand-gold/50 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold">
-              Signature Palette Drop — Out Now
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Full-Bleed Campaign Hero (CTA visible above the fold) */}
-        <div className="lg:hidden">
-          <div className="relative h-[58vh] min-h-[380px] w-full overflow-hidden bg-brand-obsidian">
-            <img
-              src="/images/products/time-moves-forest-detail-3.webp"
-              alt="BENNYZ antique clock and botanical artwork detail on Forest Green tee"
-              width={542}
-              height={474}
-              loading="eager"
-              decoding="async"
-              className="w-full h-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-obsidian/95 via-transparent to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 text-brand-ivory">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-                BENNYZ / Forest · Oxblood · Vintage
-              </span>
-              <p className="font-display text-3xl font-semibold leading-[1.04] mt-1">
-                {BRAND_CONFIG.tagline}
+            {/* Right Editorial Side Line */}
+            <div className="hidden lg:flex lg:col-span-3 flex-col items-end gap-2.5 text-right">
+              <p className="font-display italic text-lg text-brand-ivory/90 leading-snug">
+                A lifestyle
+                <br />
+                in every stitch.
               </p>
+              <div className="flex items-center gap-2 text-brand-gold">
+                <span className="h-px w-10 bg-brand-gold/55" />
+                <FourPointStar className="w-3 h-3" />
+              </div>
             </div>
           </div>
 
-          <div className="px-4 py-5 bg-brand-forest border-t border-brand-gold/25 flex items-center justify-between gap-3">
-            <Link
-              to="/shop"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-brand-gold text-brand-obsidian text-xs font-semibold tracking-[0.16em] uppercase"
-            >
-              <span>SHOP T-SHIRTS</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/lookbook"
-              className="px-5 py-3.5 border border-brand-gold/50 text-brand-ivory text-xs font-medium tracking-[0.14em] uppercase"
-            >
-              Lookbook
-            </Link>
+          {/* Mobile Side Lines */}
+          <div className="mt-8 flex items-center justify-between text-xs font-display italic text-brand-muted lg:hidden border-t border-brand-gold/20 pt-4">
+            <span>More than just clothes.</span>
+            <span>A lifestyle in every stitch.</span>
           </div>
         </div>
       </section>
 
-      {/* Architectural Lineup Index Strip */}
-      <div className="border-b border-brand-gold/25 bg-brand-obsidian">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-tobacco">
-          <span>Oversized · Boxy · Regular</span>
-          <span className="hidden sm:inline text-brand-gold">Vintage Luxury &amp; Premium Streetwear</span>
-          <span>Everyday Men&apos;s Essentials</span>
-        </div>
-      </div>
+      {/* 2. THE FOUR ARCHED COLLECTION CARDS */}
+      <section className="bg-brand-bg-2 border-b border-brand-gold/25 py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="text-center space-y-2">
+            <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-brand-gold block">
+              Four Stories · One Brand
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory">
+              Our Collections
+            </h2>
+          </div>
 
-      {/* 2. NEW ARRIVALS (4-Column Editorial Row, 2-Column on Mobile) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-7 sm:space-y-9">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {COLLECTION_CARDS.map((col, idx) => (
+              <ArchCard key={col.key} className="flex flex-col">
+                <div className="px-5 pt-6 pb-3 text-center">
+                  <OrnateDivider label={col.key} />
+                </div>
+
+                <Link
+                  to={`/shop?collection=${encodeURIComponent(col.key)}`}
+                  className="mx-5 aspect-[3/4] overflow-hidden rounded-lg border border-brand-gold/25 bg-brand-bg block group"
+                >
+                  <img
+                    src={col.image.src}
+                    alt={col.image.alt}
+                    width={col.image.width}
+                    height={col.image.height}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                </Link>
+
+                <div className="px-5 pt-4 pb-6 text-center space-y-2 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1">
+                    <div className="flex justify-center">
+                      <FourPointStar className="w-2.5 h-2.5 text-brand-gold" />
+                    </div>
+                    <h3 className="font-display text-xl font-semibold text-brand-ivory">
+                      {col.title} Tee
+                    </h3>
+                    <p className="text-xs text-brand-muted">{col.subtitle}</p>
+                    {col.isPlaceholder && (
+                      <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-brand-gold pt-0.5">
+                        Preview Placeholder
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-2">
+                    <Link
+                      to={`/shop?collection=${encodeURIComponent(col.key)}`}
+                      className="bennyz-btn-outline py-2 px-5 text-[11px]"
+                    >
+                      <span>Shop Now</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              </ArchCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. NEW ARRIVALS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-8">
         <div className="flex items-end justify-between border-b border-brand-gold/25 pb-4 gap-3">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-              01 / Latest Drop
+            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-gold block">
+              01 / Current Drop
             </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-semibold text-brand-ivory mt-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory mt-1">
               New Arrivals
             </h2>
           </div>
@@ -165,178 +230,74 @@ export const Home: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-6">
           {newArrivals.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
 
-      {/* 3. THE FOUR PALETTE COLLECTIONS */}
-      <section className="border-y border-brand-gold/25 bg-brand-obsidian py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-                02 / Palette Editions
-              </span>
-              <h2 className="font-display text-2xl sm:text-4xl font-semibold text-brand-ivory mt-1">
-                Signature Collections
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-brand-tobacco max-w-md">
-              Built around four rich vintage luxury colourways — Forest Green, Oxblood, Burnt Copper, and Midnight Blue.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {COLLECTION_CARDS.map((col) => (
-              <Link
-                key={col.key}
-                to={`/shop?collection=${encodeURIComponent(col.key)}`}
-                className="group block border border-brand-gold/25 bg-brand-card hover:border-brand-gold transition-colors"
-              >
-                <div className="aspect-[3/4] overflow-hidden bg-brand-bg-2 relative">
-                  <img
-                    src={col.image.src}
-                    alt={col.image.alt}
-                    width={col.image.width}
-                    height={col.image.height}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
-                  />
-                </div>
-                <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2 border-t border-brand-gold/20">
-                  <div className="min-w-0">
-                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
-                      {col.subtitle}
-                    </span>
-                    <h3 className="font-display text-sm sm:text-base font-semibold text-brand-ivory mt-0.5 truncate">
-                      {col.title}
-                    </h3>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-brand-gold group-hover:translate-x-0.5 transition-transform shrink-0" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. FEATURED COLLECTION — BENNYZ HERITAGE PALETTE CAMPAIGN */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div className="bg-brand-oxblood/25 text-brand-ivory grid grid-cols-1 lg:grid-cols-12 border border-brand-gold/30">
-          <div className="lg:col-span-7 relative min-h-[320px] sm:min-h-[460px] overflow-hidden">
-            <img
-              src="/images/products/bollywood-black-back.webp"
-              alt="Vintage Bollywood Black Tee back artwork"
-              width={656}
-              height={715}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-
-          <div className="lg:col-span-5 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-8 bg-brand-forest">
-            <div className="space-y-4">
+      {/* 4. BEST SELLERS */}
+      <section className="bg-brand-bg-2 border-y border-brand-gold/25 py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
               <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-gold block">
-                Rich Vintage Luxury + Streetwear
+                02 / Signature Pieces
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight text-brand-ivory">
-                The BENNYZ Brand Palette
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory">
+                Best Sellers
               </h2>
-              <p className="text-xs sm:text-sm text-brand-tobacco leading-relaxed">
-                Every tone is curated to pair naturally together — deep Forest Green and Oxblood anchored by Burnt Copper, Antique Gold, Midnight Blue, and Tobacco Tan.
+              <p className="text-xs sm:text-sm text-brand-muted leading-relaxed max-w-sm">
+                Iconic back artworks and vintage-inspired graphic tees built to anchor everyday streetwear rotation.
               </p>
-
-              <div className="pt-4 border-t border-brand-gold/25 space-y-2.5">
-                <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold">
-                  Official Palette
-                </p>
-                <div className="grid grid-cols-3 gap-2 text-[10px] font-mono">
-                  {[
-                    { name: 'Forest', hex: '#173B35' },
-                    { name: 'Oxblood', hex: '#702B3A' },
-                    { name: 'Copper', hex: '#A85F3D' },
-                    { name: 'Gold', hex: '#C19A55' },
-                    { name: 'Midnight', hex: '#263B5A' },
-                    { name: 'Tobacco', hex: '#C69B78' },
-                  ].map((sw) => (
-                    <div key={sw.name} className="flex items-center gap-1.5">
-                      <span
-                        className="w-3 h-3 rounded-full border border-brand-gold/40 shrink-0"
-                        style={{ backgroundColor: sw.hex }}
-                      />
-                      <span className="text-brand-ivory/90 truncate">{sw.name}</span>
-                    </div>
-                  ))}
-                </div>
+              <div className="pt-2">
+                <Link
+                  to="/shop?filter=bestsellers"
+                  className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] font-semibold text-brand-gold border-b border-brand-gold pb-1 hover:text-brand-ivory hover:border-brand-ivory transition-colors"
+                >
+                  <span>Shop Best Sellers</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/shop?collection=Forest+Green"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-brand-gold text-brand-obsidian text-xs font-semibold uppercase tracking-[0.15em] hover:bg-brand-tobacco transition-colors"
-              >
-                <span>Shop Forest Green</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/shop?collection=Oxblood"
-                className="inline-flex items-center gap-2 px-5 py-3.5 bg-brand-oxblood text-brand-ivory text-xs uppercase tracking-[0.14em] hover:bg-brand-copper transition-colors"
-              >
-                <span>Oxblood Drop</span>
-              </Link>
+            <div className="lg:col-span-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6">
+              {bestsellers.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. BESTSELLERS — Asymmetric Editorial Column + 2x2 Product Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start border-t border-brand-gold/25 pt-12 sm:pt-14">
-          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-              03 / Core Rotation
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory">
-              Bestsellers
-            </h2>
-            <p className="text-xs sm:text-sm text-brand-tobacco leading-relaxed max-w-sm">
-              The signature fits and heritage colourways customers reach for most — built to anchor daily rotations effortlessly.
-            </p>
-            <div className="pt-2">
-              <Link
-                to="/shop?filter=bestsellers"
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] font-semibold text-brand-gold border-b border-brand-gold pb-1 hover:text-brand-ivory hover:border-brand-ivory transition-colors"
-              >
-                <span>Shop Bestsellers</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-8 grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12">
-            {bestsellers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+      {/* 5. BRAND PHILOSOPHY */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center space-y-5">
+        <OrnateDivider label={`${BRAND_CONFIG.name} · ${BRAND_CONFIG.tagline}`} />
+        <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory leading-snug pt-2">
+          A blend of vintage soul, modern streetwear, and timeless style.
+        </h2>
+        <p className="text-xs sm:text-sm text-brand-muted max-w-xl mx-auto leading-relaxed">
+          Established in {BRAND_CONFIG.establishedYear} in {BRAND_CONFIG.city}. We create pieces for dreamers, thinkers, and the ones who wear the vibes differently.
+        </p>
+        <div className="pt-2">
+          <Link to="/about" className="bennyz-btn-outline">
+            <span>Our Story</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
 
-      {/* 6. LOOKBOOK — Asymmetric Lifestyle Grid */}
-      <section className="bg-brand-midnight/45 border-y border-brand-gold/25 py-14 sm:py-20">
+      {/* 6. LOOKBOOK STRIP */}
+      <section className="bg-brand-bg-2 border-y border-brand-gold/25 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
-                04 / In Motion
+              <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-gold block">
+                03 / Editorial Lookbook
               </span>
-              <h2 className="font-display text-2xl sm:text-4xl font-semibold text-brand-ivory mt-1">
-                Lookbook
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory mt-1">
+                Wear The Vibes
               </h2>
             </div>
             <Link
@@ -348,104 +309,56 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
-            <Link
-              to="/lookbook"
-              className="md:col-span-6 group relative overflow-hidden border border-brand-gold/25 bg-brand-obsidian aspect-[3/4] md:aspect-auto md:min-h-[480px]"
-            >
-              <img
-                src={PRODUCTS[0].images.back.src}
-                alt={PRODUCTS[0].images.back.alt}
-                width={PRODUCTS[0].images.back.width}
-                height={PRODUCTS[0].images.back.height}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 bg-brand-bg/90 border-t border-brand-gold/25 text-brand-ivory flex items-center justify-between gap-4">
-                <div>
-                  <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold block">
-                    {PRODUCTS[0].collection}
-                  </span>
-                  <p className="text-sm font-medium mt-0.5">{PRODUCTS[0].name}</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {LOOKBOOK_LOOKS.map((look) => (
+              <Link
+                key={look.id}
+                to="/lookbook"
+                className="group border border-brand-gold/30 bg-brand-card rounded-xl overflow-hidden hover:border-brand-gold transition-colors"
+              >
+                <div className="aspect-[3/4] overflow-hidden bg-brand-bg">
+                  <img
+                    src={look.image.src}
+                    alt={look.image.alt}
+                    width={look.image.width}
+                    height={look.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  />
                 </div>
-                <ArrowRight className="w-4 h-4 text-brand-gold shrink-0" />
-              </div>
-            </Link>
-
-            <div className="md:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-6">
-              {[PRODUCTS[1], PRODUCTS[2]].map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/product/${item.slug}`}
-                  className="group border border-brand-gold/25 bg-brand-card flex flex-col overflow-hidden hover:border-brand-gold transition-colors"
-                >
-                  <div className="aspect-[3/4] overflow-hidden bg-brand-bg-2">
-                    <img
-                      src={item.images.back.src}
-                      alt={item.images.back.alt}
-                      width={item.images.back.width}
-                      height={item.images.back.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
-                    />
-                  </div>
-                  <div className="p-3.5 sm:p-4 space-y-1 border-t border-brand-gold/20">
-                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-brand-gold block">
-                      {item.collection}
-                    </span>
-                    <h3 className="text-xs sm:text-sm font-medium text-brand-ivory group-hover:text-brand-gold transition-colors">
-                      {item.name}
-                    </h3>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                <div className="p-3.5 sm:p-4 space-y-1 border-t border-brand-border">
+                  <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.14em] text-brand-gold block">
+                    {look.edition}
+                  </span>
+                  <h3 className="font-display text-base font-medium text-brand-ivory group-hover:text-brand-gold transition-colors">
+                    {look.title}
+                  </h3>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 7. BRAND STATEMENT */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center space-y-5">
-        <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-brand-gold block">
-          BENNYZ — {BRAND_CONFIG.tagline}
-        </span>
-        <h2 className="font-display text-2xl sm:text-4xl font-semibold text-brand-ivory leading-snug">
-          Everyday T-shirts made to fit naturally into how you actually live and dress.
-        </h2>
-        <p className="text-xs sm:text-sm text-brand-tobacco max-w-xl mx-auto leading-relaxed">
-          Focused on proportion, rich pigment washes, and timeless vintage luxury hues across oversized, boxy, and regular blocks.
-        </p>
-        <div className="pt-2">
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-semibold text-brand-gold border-b border-brand-gold pb-1 hover:text-brand-ivory hover:border-brand-ivory transition-colors"
-          >
-            <span>About BENNYZ</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </section>
-
-      {/* 8. NEWSLETTER */}
-      <section className="border-t border-brand-gold/25 bg-brand-forest">
+      {/* 7. NEWSLETTER */}
+      <section className="bg-brand-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-6 space-y-1.5">
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
                 Newsletter
               </span>
-              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-brand-ivory">
-                Updates on new T-shirt drops and restocks.
-              </h3>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brand-ivory">
+                First access to new BENNYZ drops.
+              </h2>
             </div>
 
             <div className="lg:col-span-6">
               {newsletterStatus === 'success' ? (
-                <div className="p-4 bg-brand-obsidian border border-brand-gold/40 flex items-center gap-3 text-xs text-brand-ivory">
+                <div className="p-4 bg-brand-card border border-brand-gold/40 rounded-lg flex items-center gap-3 text-xs text-brand-ivory">
                   <CheckCircle2 className="w-4 h-4 text-brand-gold shrink-0" />
-                  <span>Subscribed. Thank you for joining BENNYZ updates.</span>
+                  <span>{newsletterFeedback}</span>
                 </div>
               ) : (
                 <form onSubmit={handleNewsletterSubmit} className="space-y-2">
@@ -459,17 +372,21 @@ export const Home: React.FC = () => {
                       }}
                       placeholder="Enter your email address"
                       aria-label="Email address for newsletter"
-                      className="flex-1 bg-brand-obsidian border border-brand-gold/35 px-4 py-3 text-xs text-brand-ivory placeholder-brand-tobacco/60 focus:outline-none focus:border-brand-gold"
+                      className="flex-1 bg-brand-bg-2 border border-brand-gold/35 rounded px-4 py-3 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
                     />
                     <button
                       type="submit"
-                      className="px-7 py-3 bg-brand-gold text-brand-obsidian text-xs uppercase tracking-[0.16em] font-semibold hover:bg-brand-tobacco transition-colors shrink-0"
+                      disabled={newsletterStatus === 'submitting'}
+                      className="bennyz-btn-primary rounded py-3 px-7 shrink-0 disabled:opacity-50"
                     >
-                      Subscribe
+                      {newsletterStatus === 'submitting' ? 'Subscribing...' : 'Subscribe'}
                     </button>
                   </div>
                   {newsletterStatus === 'error' && (
-                    <p className="text-[11px] text-rose-300">{newsletterError}</p>
+                    <p className="text-[11px] text-rose-300 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{newsletterFeedback}</span>
+                    </p>
                   )}
                 </form>
               )}

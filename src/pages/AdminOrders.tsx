@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Lock, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 import { formatPrice } from '../utils/formatters';
+import { Seo } from '../components/Seo';
 
 interface AdminOrderItem {
   id: string;
@@ -129,24 +130,26 @@ export const AdminOrders: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <Seo title="Store Operations" description="BENNYZ staff orders and fulfillment console." />
+
       <div className="border-b border-brand-gold/25 pb-5">
         <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
           Store Operations
         </span>
-        <h1 className="font-display text-3xl font-semibold text-brand-ivory mt-1">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory mt-1">
           Orders, Billing &amp; Fulfillment
         </h1>
       </div>
 
       {error && (
-        <div className="bg-brand-oxblood/45 border border-brand-copper/60 p-4 flex items-start gap-2.5 text-xs text-brand-ivory">
+        <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-xl p-4 flex items-start gap-2.5 text-xs text-brand-ivory">
           <AlertCircle className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {feedback && (
-        <div className="bg-brand-surface border border-brand-gold/40 p-4 flex items-start gap-2.5 text-xs text-brand-ivory">
+        <div className="bg-brand-card border border-brand-gold/40 rounded-xl p-4 flex items-start gap-2.5 text-xs text-brand-ivory">
           <CheckCircle2 className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
           <span>{feedback}</span>
         </div>
@@ -155,28 +158,32 @@ export const AdminOrders: React.FC = () => {
       {!authenticated ? (
         <form
           onSubmit={handleLogin}
-          className="max-w-md bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-4"
+          className="max-w-md bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4"
         >
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-brand-ivory">
             <Lock className="w-4 h-4 text-brand-gold" />
             <span>Staff Sign-in Required</span>
           </div>
-          <p className="text-xs text-brand-tobacco leading-relaxed">
-            {token ? 'Signed in. Only accounts on the admin allow-list can open the orders console.' : 'Please sign in with your staff account first.'}
+          <p className="text-xs text-brand-muted leading-relaxed">
+            {token
+              ? 'Signed in. Only accounts on the admin allow-list can open the orders console.'
+              : 'Please sign in with your staff account first.'}
           </p>
           {!token && !authLoading && (
-            <Link to="/login" className="block text-center text-xs text-brand-gold underline">Go to login</Link>
+            <Link to="/login?redirect=/admin" className="block text-center text-xs text-brand-gold underline">
+              Go to login
+            </Link>
           )}
           <button
             type="submit"
             disabled={loading || !token}
-            className="w-full py-3 bg-brand-gold text-brand-obsidian text-xs uppercase tracking-[0.15em] font-semibold hover:bg-brand-tobacco transition-colors disabled:opacity-50"
+            className="w-full bennyz-btn-primary py-3 disabled:opacity-50"
           >
             {loading ? 'Loading...' : 'Open Orders Console'}
           </button>
         </form>
       ) : orders.length === 0 ? (
-        <div className="bg-brand-surface border border-brand-gold/25 p-10 text-center text-xs text-brand-tobacco">
+        <div className="bg-brand-card border border-brand-gold/25 rounded-xl p-10 text-center text-xs text-brand-muted">
           No orders recorded in Supabase yet.
         </div>
       ) : (
@@ -186,18 +193,18 @@ export const AdminOrders: React.FC = () => {
             if (!draft) return null;
 
             return (
-              <div key={order.id} className="bg-brand-surface border border-brand-gold/30 p-6 space-y-5 text-xs">
+              <div key={order.id} className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 space-y-5 text-xs">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-brand-border pb-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-3">
                       <span className="font-mono font-semibold text-sm text-brand-gold">
                         {order.order_number}
                       </span>
-                      <span className="font-mono text-[11px] text-brand-tobacco">
+                      <span className="font-mono text-[11px] text-brand-muted">
                         {order.invoice_number}
                       </span>
                     </div>
-                    <p className="text-brand-tobacco">
+                    <p className="text-brand-muted">
                       {order.customer_name} · {order.customer_email} · +91 {order.customer_phone}
                     </p>
                     <p className="text-brand-ivory font-medium">
@@ -207,7 +214,7 @@ export const AdminOrders: React.FC = () => {
 
                   <Link
                     to={`/invoice/${encodeURIComponent(order.order_number)}?contact=${encodeURIComponent(order.customer_email)}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-brand-gold/40 text-brand-gold hover:bg-brand-gold hover:text-brand-obsidian text-[11px] uppercase tracking-[0.12em] transition-colors"
+                    className="bennyz-btn-outline py-2 px-3.5 text-[11px]"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Invoice</span>
@@ -223,7 +230,7 @@ export const AdminOrders: React.FC = () => {
                         [order.order_number]: { ...draft, orderStatus: e.target.value },
                       })
                     }
-                    className="bg-brand-obsidian border border-brand-gold/30 text-brand-ivory px-2.5 py-2 text-xs"
+                    className="bg-brand-bg border border-brand-gold/30 rounded text-brand-ivory px-2.5 py-2 text-xs"
                   >
                     <option value="confirmed">Confirmed</option>
                     <option value="packed">Packed</option>
@@ -243,7 +250,7 @@ export const AdminOrders: React.FC = () => {
                       })
                     }
                     placeholder="Courier (e.g. Delhivery)"
-                    className="bg-brand-obsidian border border-brand-gold/30 text-brand-ivory placeholder-brand-tobacco/55 px-2.5 py-2 text-xs"
+                    className="bg-brand-bg border border-brand-gold/30 rounded text-brand-ivory placeholder-brand-muted/60 px-2.5 py-2 text-xs"
                   />
 
                   <input
@@ -256,7 +263,7 @@ export const AdminOrders: React.FC = () => {
                       })
                     }
                     placeholder="AWB / Tracking No."
-                    className="bg-brand-obsidian border border-brand-gold/30 text-brand-ivory placeholder-brand-tobacco/55 px-2.5 py-2 text-xs font-mono"
+                    className="bg-brand-bg border border-brand-gold/30 rounded text-brand-ivory placeholder-brand-muted/60 px-2.5 py-2 text-xs font-mono"
                   />
 
                   <input
@@ -268,14 +275,14 @@ export const AdminOrders: React.FC = () => {
                         [order.order_number]: { ...draft, estimatedDelivery: e.target.value },
                       })
                     }
-                    placeholder="Est. delivery (e.g. 29 Nov)"
-                    className="bg-brand-obsidian border border-brand-gold/30 text-brand-ivory placeholder-brand-tobacco/55 px-2.5 py-2 text-xs"
+                    placeholder="Est. delivery"
+                    className="bg-brand-bg border border-brand-gold/30 rounded text-brand-ivory placeholder-brand-muted/60 px-2.5 py-2 text-xs"
                   />
 
                   <button
                     type="button"
                     onClick={() => handleSaveOrderUpdate(order.order_number)}
-                    className="bg-brand-gold text-brand-obsidian px-4 py-2 text-xs uppercase tracking-[0.12em] font-semibold hover:bg-brand-tobacco transition-colors"
+                    className="bennyz-btn-primary rounded px-4 py-2 text-xs"
                   >
                     Update Status
                   </button>

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Package, Truck, CheckCircle2, FileText, ExternalLink, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { formatPrice } from '../utils/formatters';
+import { Seo } from '../components/Seo';
 
 interface StatusEvent {
   status: string;
@@ -61,21 +62,6 @@ export const TrackOrder: React.FC = () => {
     setLoading(true);
     setError(null);
 
-    // Check local demo/recent order cache first for BENNYZ-DEMO-* orders
-    try {
-      const cached = sessionStorage.getItem(`bennyz_order_cache_${cleanOrder}`);
-      if (cached) {
-        const parsed = JSON.parse(cached) as TrackedOrder & { is_demo?: boolean };
-        if (parsed.is_demo) {
-          setOrder(parsed);
-          setLoading(false);
-          return;
-        }
-      }
-    } catch {
-      // ignore
-    }
-
     try {
       const headers: Record<string, string> = {};
       if (session?.access_token) {
@@ -116,14 +102,16 @@ export const TrackOrder: React.FC = () => {
   };
 
   const activeStepIndex = order
-    ? Math.max(
-        0,
-        MILESTONE_STEPS.findIndex((s) => s.key === order.order_status)
-      )
+    ? Math.max(0, MILESTONE_STEPS.findIndex((s) => s.key === order.order_status))
     : -1;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+      <Seo
+        title="Track Your Order"
+        description="Look up live shipment status and invoice details for your BENNYZ order."
+      />
+
       <div className="space-y-2 border-b border-brand-gold/25 pb-6">
         <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
           Order Status
@@ -131,7 +119,7 @@ export const TrackOrder: React.FC = () => {
         <h1 className="font-display text-3xl sm:text-5xl font-semibold text-brand-ivory">
           Track Your Order
         </h1>
-        <p className="text-xs sm:text-sm text-brand-tobacco">
+        <p className="text-xs sm:text-sm text-brand-muted">
           Enter your BENNYZ order number and the email or 10-digit mobile number used at checkout.
         </p>
       </div>
@@ -139,10 +127,10 @@ export const TrackOrder: React.FC = () => {
       {/* Lookup Form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end"
+        className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end"
       >
         <div className="sm:col-span-5 space-y-1">
-          <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco block">
+          <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
             Order Number *
           </label>
           <input
@@ -150,13 +138,13 @@ export const TrackOrder: React.FC = () => {
             required
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
-            placeholder="e.g. BZ-482910"
-            className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs font-mono uppercase text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+            placeholder="e.g. BZ-7K9P2M4X8Q"
+            className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs font-mono uppercase text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
           />
         </div>
 
         <div className="sm:col-span-5 space-y-1">
-          <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-tobacco block">
+          <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
             Email or Mobile {user ? '(Optional if signed in)' : '*'}
           </label>
           <input
@@ -165,29 +153,28 @@ export const TrackOrder: React.FC = () => {
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             placeholder="you@example.com or 9876543210"
-            className="w-full bg-brand-obsidian border border-brand-gold/30 px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-tobacco/55 focus:outline-none focus:border-brand-gold"
+            className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="sm:col-span-2 py-2.5 px-4 bg-brand-gold text-brand-obsidian text-xs uppercase tracking-[0.14em] font-semibold hover:bg-brand-tobacco transition-colors disabled:opacity-50"
+          className="sm:col-span-2 bennyz-btn-primary py-2.5 px-4 rounded disabled:opacity-50"
         >
           {loading ? 'Checking...' : 'Track'}
         </button>
       </form>
 
       {error && (
-        <div className="bg-brand-oxblood/45 border border-brand-copper/60 p-4 flex items-start gap-3 text-xs text-brand-ivory">
+        <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-xl p-4 flex items-start gap-3 text-xs text-brand-ivory">
           <AlertCircle className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {order && (
-        <div className="bg-brand-surface border border-brand-gold/30 p-6 sm:p-8 space-y-8">
-          {/* Header Meta */}
+        <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-8">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-brand-border pb-5">
             <div className="space-y-1">
               <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold block">
@@ -196,7 +183,7 @@ export const TrackOrder: React.FC = () => {
               <h2 className="font-display text-2xl font-semibold text-brand-ivory capitalize">
                 {order.order_status.replace(/_/g, ' ')}
               </h2>
-              <p className="text-xs text-brand-tobacco">
+              <p className="text-xs text-brand-muted">
                 Placed on{' '}
                 {new Date(order.created_at).toLocaleDateString('en-IN', {
                   year: 'numeric',
@@ -211,14 +198,13 @@ export const TrackOrder: React.FC = () => {
               to={`/invoice/${encodeURIComponent(order.order_number)}${
                 contact ? `?contact=${encodeURIComponent(contact)}` : ''
               }`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 border border-brand-gold/50 text-xs uppercase tracking-[0.14em] font-medium text-brand-gold hover:bg-brand-gold hover:text-brand-obsidian transition-colors"
+              className="bennyz-btn-outline py-2.5 px-4 text-xs"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>View Invoice</span>
             </Link>
           </div>
 
-          {/* 5-Stage Progress Bar */}
           {order.order_status !== 'cancelled' && (
             <div className="grid grid-cols-5 gap-2">
               {MILESTONE_STEPS.map((step, idx) => {
@@ -226,11 +212,11 @@ export const TrackOrder: React.FC = () => {
                 return (
                   <div key={step.key} className="space-y-2">
                     <div
-                      className={`h-1.5 w-full ${done ? 'bg-brand-gold' : 'bg-brand-obsidian'}`}
+                      className={`h-1.5 w-full rounded-full ${done ? 'bg-brand-gold' : 'bg-brand-bg'}`}
                     />
                     <span
                       className={`block text-[10px] font-mono uppercase leading-tight ${
-                        done ? 'text-brand-gold font-semibold' : 'text-brand-tobacco'
+                        done ? 'text-brand-gold font-semibold' : 'text-brand-muted'
                       }`}
                     >
                       {step.label}
@@ -241,10 +227,9 @@ export const TrackOrder: React.FC = () => {
             </div>
           )}
 
-          {/* Courier & AWB Box */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-brand-obsidian border border-brand-gold/25 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-brand-bg border border-brand-gold/25 rounded-lg text-xs">
             <div>
-              <span className="text-[10px] font-mono uppercase text-brand-tobacco block">
+              <span className="text-[10px] font-mono uppercase text-brand-muted block">
                 Courier Partner
               </span>
               <span className="font-medium text-brand-ivory flex items-center gap-1.5 mt-0.5">
@@ -254,7 +239,7 @@ export const TrackOrder: React.FC = () => {
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase text-brand-tobacco block">
+              <span className="text-[10px] font-mono uppercase text-brand-muted block">
                 Tracking / AWB Number
               </span>
               {order.tracking_number ? (
@@ -275,12 +260,12 @@ export const TrackOrder: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <span className="text-brand-tobacco mt-0.5 block">Assigned upon shipment</span>
+                <span className="text-brand-muted mt-0.5 block">Assigned upon shipment</span>
               )}
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase text-brand-tobacco block">
+              <span className="text-[10px] font-mono uppercase text-brand-muted block">
                 Estimated Delivery
               </span>
               <span className="font-medium text-brand-ivory mt-0.5 block">
@@ -289,7 +274,6 @@ export const TrackOrder: React.FC = () => {
             </div>
           </div>
 
-          {/* Status History Timeline */}
           <div className="space-y-3">
             <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-brand-gold">
               Tracking Updates
@@ -301,13 +285,13 @@ export const TrackOrder: React.FC = () => {
                 .map((ev, i) => (
                   <div key={`${ev.timestamp}-${i}`} className="relative pl-4">
                     <CheckCircle2
-                      className={`w-4 h-4 absolute -left-[25px] top-0.5 bg-brand-surface ${
-                        i === 0 ? 'text-brand-gold' : 'text-brand-tobacco'
+                      className={`w-4 h-4 absolute -left-[25px] top-0.5 bg-brand-card ${
+                        i === 0 ? 'text-brand-gold' : 'text-brand-muted'
                       }`}
                     />
                     <p className="text-xs font-semibold text-brand-ivory">{ev.label}</p>
-                    {ev.note && <p className="text-[11px] text-brand-tobacco">{ev.note}</p>}
-                    <span className="text-[10px] font-mono text-brand-tobacco/80">
+                    {ev.note && <p className="text-[11px] text-brand-muted">{ev.note}</p>}
+                    <span className="text-[10px] font-mono text-brand-muted/80">
                       {new Date(ev.timestamp).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -315,7 +299,6 @@ export const TrackOrder: React.FC = () => {
             </div>
           </div>
 
-          {/* Items */}
           <div className="border-t border-brand-border pt-5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-brand-gold">
               <Package className="w-3.5 h-3.5 text-brand-gold" />
@@ -326,7 +309,7 @@ export const TrackOrder: React.FC = () => {
                 <div key={it.id} className="py-2 flex justify-between gap-4 text-brand-ivory">
                   <span>
                     {it.product_name}{' '}
-                    <span className="text-brand-tobacco">
+                    <span className="text-brand-muted">
                       ({it.color_name}, {it.size}) × {it.quantity}
                     </span>
                   </span>

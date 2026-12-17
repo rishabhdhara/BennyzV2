@@ -4,6 +4,7 @@ import { PRODUCTS } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { CollectionKey } from '../types';
 import { SlidersHorizontal, X, RotateCcw, Search } from 'lucide-react';
+import { Seo } from '../components/Seo';
 
 const COLLECTIONS_LIST: CollectionKey[] = ['PREMIUM', 'SOFT', 'VINTAGE', 'OLD SCHOOL'];
 
@@ -157,6 +158,10 @@ export const Shop: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      <Seo
+        title={pageHeading}
+        description="Shop BENNYZ vintage-inspired streetwear tees across Premium, Soft, Vintage, and Old School collections."
+      />
       <div className="border-b border-brand-gold/25 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">

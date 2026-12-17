@@ -1,31 +1,32 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Seo } from '../components/Seo';
 
 const FAQ_ITEMS = [
   {
-    q: 'What fits does BENNYZ offer?',
-    a: 'BENNYZ T-shirts are available in three distinct fits: Oversized (dropped shoulders and relaxed volume), Boxy (wide chest with a slightly cropped torso length), and Regular Fit (classic shoulder alignment for solo wear or layering).',
+    q: 'What sizes does BENNYZ offer?',
+    a: 'All BENNYZ tees are offered in sizes S, M, L, XL, and XXL. Exact garment measurement specs are published in the Size Guide once finalized for each drop.',
   },
   {
-    q: 'How do I choose the right size?',
-    a: 'Take your normal size for the intended silhouette in Oversized, Boxy, or Regular cuts. You can check the measurement chart on every product detail page before adding an item to your bag.',
+    q: 'Where does BENNYZ ship?',
+    a: 'We currently offer shipping across India. Orders of ₹1,999 or more qualify for complimentary standard shipping; orders below ₹1,999 carry a ₹99 shipping fee.',
   },
   {
-    q: 'How long does shipping take?',
-    a: 'Estimated delivery timelines depend on your PIN code and courier hub. Standard dispatch and delivery estimates are outlined on our Shipping Policy page.',
+    q: 'What payment methods are accepted?',
+    a: 'Cash on Delivery (subject to eligibility limits) is supported, alongside Razorpay online payments (UPI, cards, and net banking) when online checkout is active.',
   },
   {
     q: 'What is your return and exchange policy?',
-    a: 'Unworn, unwashed T-shirts with original tags intact are eligible for size exchanges or returns within the return window specified on our Returns and Refunds page.',
+    a: 'Unworn, unwashed tees with original tags and packaging intact are eligible for size exchanges or returns as outlined on our Returns and Refunds page.',
   },
   {
-    q: 'How do I care for BENNYZ T-shirts?',
-    a: 'Machine wash cold inside out with similar colours using mild detergent, avoid bleach, and line dry in shade to maintain shape and colour.',
+    q: 'How do I care for BENNYZ graphic tees?',
+    a: 'Machine wash cold inside out with similar colours using mild detergent, avoid bleach, line dry in shade, and iron on reverse away from printed artwork.',
   },
   {
-    q: 'Is online payment active on this site?',
-    a: 'This storefront currently includes a clearly labelled demo checkout. Live payment processing via a gateway such as Razorpay will be enabled when backend order APIs are connected.',
+    q: 'How can I track my order?',
+    a: 'Use your BENNYZ order number and the email or 10-digit mobile number used at checkout on our Track Order page.',
   },
 ];
 
@@ -34,6 +35,11 @@ export const Faq: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+      <Seo
+        title="Frequently Asked Questions"
+        description="Answers on BENNYZ sizing, shipping across India, payment methods, garment care, and order tracking."
+      />
+
       <div className="space-y-2 border-b border-brand-gold/25 pb-6">
         <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
           Support
@@ -41,12 +47,12 @@ export const Faq: React.FC = () => {
         <h1 className="font-display text-3xl sm:text-5xl font-semibold text-brand-ivory">
           Frequently Asked Questions
         </h1>
-        <p className="text-xs sm:text-sm text-brand-tobacco">
-          Quick answers about fits, sizing, care, shipping, and orders.
+        <p className="text-xs sm:text-sm text-brand-muted">
+          Quick answers about sizing, care, shipping across India, and orders.
         </p>
       </div>
 
-      <div className="divide-y divide-brand-border border border-brand-gold/30 bg-brand-surface">
+      <div className="divide-y divide-brand-border border border-brand-gold/30 bg-brand-card rounded-xl overflow-hidden">
         {FAQ_ITEMS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
@@ -54,6 +60,7 @@ export const Faq: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
+                aria-expanded={isOpen}
                 className="w-full flex justify-between items-center text-left gap-4 text-xs sm:text-sm font-semibold text-brand-ivory hover:text-brand-gold transition-colors"
               >
                 <span>{item.q}</span>
@@ -62,7 +69,7 @@ export const Faq: React.FC = () => {
                 />
               </button>
               {isOpen && (
-                <p className="mt-3 text-xs sm:text-sm text-brand-tobacco leading-relaxed">
+                <p className="mt-3 text-xs sm:text-sm text-brand-muted leading-relaxed">
                   {item.a}
                 </p>
               )}
@@ -71,12 +78,9 @@ export const Faq: React.FC = () => {
         })}
       </div>
 
-      <div className="p-6 bg-brand-obsidian border border-brand-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-        <span className="text-brand-ivory">Still have a question about a product or order?</span>
-        <Link
-          to="/contact"
-          className="px-5 py-2.5 bg-brand-gold text-brand-obsidian uppercase tracking-[0.14em] font-semibold text-center hover:bg-brand-tobacco transition-colors"
-        >
+      <div className="p-6 bg-brand-bg-2 border border-brand-gold/30 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+        <span className="text-brand-ivory">Still have a question about a piece or order?</span>
+        <Link to="/contact" className="bennyz-btn-primary py-2.5 px-5">
           Contact Us
         </Link>
       </div>

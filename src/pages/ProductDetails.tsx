@@ -11,6 +11,7 @@ import { ProductCard } from '../components/ProductCard';
 import { BennyzMonogram } from '../components/BennyzLogo';
 import { NotFound } from './NotFound';
 import { Ruler, ChevronRight, ChevronLeft, ChevronDown, ZoomIn, X } from 'lucide-react';
+import { Seo } from '../components/Seo';
 
 export const ProductDetails: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -142,6 +143,7 @@ export const ProductDetails: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+      <Seo title={product.name} description={product.tagline} />
       {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 text-xs text-brand-muted" aria-label="Breadcrumb">
         <Link to="/" className="hover:text-brand-gold transition-colors">Home</Link>

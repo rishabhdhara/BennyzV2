@@ -32,3 +32,14 @@ All notable changes during the storefront redesign and Shopify-readiness upgrade
 - Updated `SizeChartModal.tsx` to withhold unconfirmed placeholder measurements until confirmed with the brand.
 - Deleted the 16 obsolete JPG images from `public/images/` (`collection-essentials.jpg`, `collection-forest.jpg`, `collection-midnight.jpg`, `collection-oxblood.jpg`, `collection-vintage.jpg`, `fabric-detail.jpg`, `fit-boxy.jpg`, `fit-oversized.jpg`, `fit-regular.jpg`, `hero-campaign.jpg`, `hero-palette-campaign.jpg`, `lookbook-street.jpg`, `tee-graphic-back.jpg`, `tee-ivory-back.jpg`, `tee-navy-front.jpg`, `tee-sand-graphic.jpg`) after removing every code reference.
 
+## Phase 4 — Pages, Accessibility, SEO, & Performance
+- Updated `Header.tsx` (script wordmark left, `Home · Shop · Collections · About · Contact` nav, search, account, live bag count, keyboard-accessible mobile menu) and `Footer.tsx` (`Shipping across India`, Mumbai/Est. 2025 studio info, policy links, omitted unconfirmed social icons).
+- Redesigned `Home.tsx` (hero with script wordmark, `CLOTHING · MENSWEAR · EST. 2025`, `WEAR THE VIBES`, side editorial lines, SVG filigree + cropped product-artwork hero detail, 4 arched collection cards, New Arrivals, Best Sellers, Philosophy, Lookbook strip, and real `/api/newsletter` endpoint).
+- Created `api/newsletter.ts` and added `newsletter_subscribers` (RLS locked down) to `supabase/migrations_security.sql`.
+- Added `/collections` (`Collections.tsx`), redesigned `NotFound.tsx` ("Looks like you took a wrong turn."), updated `About.tsx`, `Contact.tsx` (`mailto:` integration with honest client-side handoff, no fake success message), `Faq.tsx`, `PolicyPages.tsx`, `TermsAndConditions.tsx`, `Lookbook.tsx`, `Shop.tsx`.
+- Restyled `Cart.tsx`, `Checkout.tsx`, `Account.tsx`, `Login.tsx`, `Register.tsx`, `TrackOrder.tsx`, `Invoice.tsx`, `AdminOrders.tsx`, `DeliveryChecker.tsx`, and `ToastNotification.tsx` to the new palette tokens.
+- Removed `handleDemoOrder` and `is_demo` sessionStorage cache from `Checkout.tsx`, `TrackOrder.tsx`, and `Invoice.tsx`; updated `api/payment-config.ts` to report `cod_only` when Razorpay keys are absent; when Razorpay is not configured, Checkout shows "Online payments are not available yet" and restricts to Cash on Delivery.
+- Updated `src/lib/supabase.ts` to read strictly from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (removed hardcoded fallback URL/key).
+- Added per-page SEO (`src/components/Seo.tsx`) and route-level code splitting (`React.lazy` + `Suspense`) in `src/App.tsx`.
+
+
