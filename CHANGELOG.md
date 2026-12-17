@@ -48,5 +48,11 @@ All notable changes during the storefront redesign and Shopify-readiness upgrade
 - Updated `.env.example` with `VITE_COMMERCE_PROVIDER`, `VITE_SHOPIFY_STORE_DOMAIN`, `VITE_SHOPIFY_STOREFRONT_TOKEN`, and `VITE_SHOPIFY_API_VERSION`.
 - Added `SHOPIFY_SETUP.md` documenting store setup, 4-product variant mapping, Storefront scopes, custom checkout CSP edits, test order verification, and safe retirement checklist for interim Razorpay/Supabase order code.
 
+## Phase 6 — Testing, Verification & Packaging
+- Added `vitest` (dev-only) and unit tests in `tests/security-and-pricing.test.ts` covering `calculateServerOrderTotals` (valid totals, free-shipping threshold, promo codes, limits, bad sizes, unknown/legacy IDs), `verifyRazorpaySignature`, `verifyRazorpayWebhookSignature` (raw-body check), `validateAddress`, `newOrderNumber` uniqueness, `rateLimit`, and `CATALOG_CONFIG`↔`CATALOG_PRICES_INR` sync.
+- Verified `api/**/*.ts` under strict TypeScript (`tsc --noEmit` with temporary tsconfig).
+- Updated `SECURITY.md` with Phase 4–6 remediations and remaining risks.
+
+
 
 

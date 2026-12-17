@@ -54,13 +54,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
   };
 
   return (
-    <header
-      className={`no-print sticky top-0 z-40 transition-all duration-300 backdrop-blur-md border-b ${
-        isScrolled
-          ? 'bg-brand-bg/95 border-brand-gold/35 py-3 shadow-lg shadow-black/35'
-          : 'bg-brand-bg/80 border-brand-gold/20 py-3.5 sm:py-4'
-      }`}
-    >
+    <>
+      <header
+        className={`no-print sticky top-0 z-40 transition-all duration-300 backdrop-blur-md border-b ${
+          isScrolled
+            ? 'bg-brand-bg/95 border-brand-gold/35 py-3 shadow-lg shadow-black/35'
+            : 'bg-brand-bg/80 border-brand-gold/20 py-3.5 sm:py-4'
+        }`}
+      >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           {/* Left: Script Wordmark (+ Mobile Menu trigger) */}
@@ -141,8 +142,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
           </div>
         </div>
       </div>
+      </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer rendered outside <header> so backdrop-blur does not trap position:fixed */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
           <div
@@ -229,6 +231,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };
