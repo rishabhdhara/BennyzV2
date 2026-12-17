@@ -1,0 +1,9 @@
+{
+  "note": "Cropped from the supplied BENNYZ mockup sheets. Real supplied artwork only - never regenerate.",
+  "products": [
+    {"slug":"time-moves-forest","name":"Time Moves Forest Green Tee","collection":"PREMIUM","colour":"Forest Green","front":"time-moves-forest-front.webp","back":"time-moves-forest-back.webp","details":["time-moves-forest-detail-1.webp","time-moves-forest-detail-2.webp","time-moves-forest-detail-3.webp"],"notes":"Front: NN crest with roses. Back: antique clock + peonies, 'TIME MOVES, STYLE STAYS.' Neck label: DREAM BIG. STAY REAL."},
+    {"slug":"cool-blue-floral","name":"Cool Blue Floral Tee","collection":"SOFT","colour":"Sky Blue","front":"cool-blue-floral-front.webp","back":"cool-blue-floral-back.webp","details":[],"notes":"Front: floral BENNYZ lettering. Back: rose-covered stone arch + script wordmark, 'WEAR THE VIBES'. No detail shots supplied."},
+    {"slug":"bollywood-black","name":"Vintage Bollywood Black Tee","collection":"VINTAGE","colour":"Black","front":"bollywood-black-front.webp","back":"bollywood-black-back.webp","details":["bollywood-black-detail-1.webp","bollywood-black-detail-2.webp"],"notes":"Retro script BENNYZ + vintage cinema artwork + Hindi text."},
+    {"slug":"sunday-ivory","name":"Sunday Ivory Tee","collection":"OLD SCHOOL (placeholder - see prompt)","colour":"Ivory","front":"sunday-ivory-front.webp","back":"sunday-ivory-back.webp","details":["sunday-ivory-detail-1.webp","sunday-ivory-detail-2.webp","sunday-ivory-detail-3.webp"],"notes":"Plain back. Bold red 'Sunday' front print."}
+  ]
+}

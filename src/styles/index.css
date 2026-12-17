@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-canvas: #102823;
+    --brand-surface: #173B35;
+    --brand-obsidian: #0B1E1A;
+    --brand-forest: #173B35;
+    --brand-oxblood: #702B3A;
+    --brand-copper: #A85F3D;
+    --brand-gold: #C19A55;
+    --brand-midnight: #263B5A;
+    --brand-tobacco: #C69B78;
+    --brand-ivory: #EFE6D5;
+    --brand-secondary: #C69B78;
+    --brand-border: #2D524A;
+  }
+
+  body {
+    background-color: var(--brand-canvas);
+    color: var(--brand-ivory);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+
+  select option {
+    background-color: #0B1E1A;
+    color: #EFE6D5;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B1E1A;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2D524A;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #C19A55;
+  }
+}
+
+@layer utilities {
+  .display-heading {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  .nav-link {
+    position: relative;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: currentColor;
+    transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    width: 100%;
+  }
+
+  .aspect-editorial {
+    aspect-ratio: 3 / 4;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
