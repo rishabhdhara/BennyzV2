@@ -15,21 +15,21 @@ export interface TermsSection {
  */
 export const TERMS_META = {
   pageTitle: 'Terms and Conditions',
-  tagline: 'Built for your everyday.',
-  lastUpdated: '[Insert last updated date, e.g., DD Month YYYY]',
-  websiteUrl: '[Insert official website URL, e.g., https://bennyz.in]',
-  legalBusinessName: '[Insert legal business name]',
-  registrationNumber: '[Insert business registration / CIN / LLPIN, if applicable]',
-  gstin: '[Insert GSTIN, if applicable]',
-  businessAddress: '[Insert registered business address]',
-  supportEmail: '[Insert customer support email]',
-  supportPhone: '[Insert customer support phone number]',
-  supportHours: '[Insert customer support hours]',
-  jurisdiction: '[Insert applicable city and state jurisdiction in India]',
+  tagline: 'WEAR THE VIBES',
+  lastUpdated: '[confirm with brand]',
+  websiteUrl: '[confirm with brand]',
+  legalBusinessName: '[confirm with brand]',
+  registrationNumber: '[confirm with brand]',
+  gstin: '[confirm with brand]',
+  businessAddress: 'Mumbai, India [confirm full registered address with brand]',
+  supportEmail: 'hello@bennyz.in [confirm with brand]',
+  supportPhone: '[confirm with brand]',
+  supportHours: 'Monday – Saturday, 10:00 AM – 6:30 PM IST [confirm with brand]',
+  jurisdiction: 'Mumbai, Maharashtra, India',
   draftNotice:
-    'Pre-launch editable template: Replace all bracketed placeholders with your verified business, tax, shipping, return, and payment details, and have these terms reviewed against applicable Indian consumer protection and e-commerce rules prior to going live. This template does not constitute legal advice or guarantee legal compliance.',
+    'Pre-launch editable template: Replace all "[confirm with brand]" fields with verified business, tax, shipping, return, and payment details, and have these terms reviewed against applicable Indian consumer protection and e-commerce rules prior to going live.',
   intro:
-    'Welcome to BENNYZ (“Built for your everyday.”). These Terms and Conditions explain the rules for browsing, using, and placing orders through our online store in India. Please read them carefully before using the website or making a purchase.',
+    'Welcome to BENNYZ (“WEAR THE VIBES”). These Terms and Conditions explain the rules for browsing, using, and placing orders through our online store in India. Please read them carefully before using the website or making a purchase.',
 };
 
 export const TERMS_SECTIONS: TermsSection[] = [
@@ -45,7 +45,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     number: 2,
     title: 'About BENNYZ',
     paragraphs: [
-      `BENNYZ ("Built for your everyday.") is an online men's apparel brand offering T-shirts and everyday clothing in India, operated by ${TERMS_META.legalBusinessName}.`,
+      `BENNYZ ("WEAR THE VIBES") is an online men's apparel brand offering T-shirts and everyday streetwear in India, operated by ${TERMS_META.legalBusinessName}.`,
       `Business registration details: ${TERMS_META.registrationNumber}. GST registration: ${TERMS_META.gstin}. Principal / registered office: ${TERMS_META.businessAddress}.`,
     ],
   },
@@ -80,7 +80,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     title: 'Prices, Taxes, and Payment',
     paragraphs: [
       'All product prices on the Website are listed in Indian Rupees (INR / ₹). Any applicable taxes (such as GST) and delivery charges, if applicable, will be clearly displayed prior to checkout confirmation.',
-      `Payment processing arrangements: ${'[Insert authorized payment gateway provider(s) and accepted payment methods once configured, e.g., UPI, cards, net banking, or Cash on Delivery]'}. While the storefront is in demonstration mode, no live payments are processed or charged.`,
+      'Payment processing arrangements: Razorpay (UPI, cards, net banking) and Cash on Delivery (subject to eligibility caps) where enabled. When online payments are not enabled, only Cash on Delivery orders are accepted.',
       'We reserve the right to update product prices at any time prior to order acceptance without prior notice.',
     ],
   },
@@ -137,7 +137,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     number: 12,
     title: 'Intellectual Property and Brand Assets',
     paragraphs: [
-      'All content on this Website — including the BENNYZ name, custom wordmark, BZ monogram, tagline ("Built for your everyday."), product graphics, photographs, layout, text, and code — is owned by or licensed to ' +
+      'All content on this Website — including the BENNYZ name, wordmark, NN crest monogram, tagline ("WEAR THE VIBES"), product graphics, photographs, layout, text, and code — is owned by or licensed to ' +
         TERMS_META.legalBusinessName +
         ' and protected under applicable intellectual property laws.',
       'You may view and use the Website solely for personal, non-commercial shopping. You may not copy, reproduce, modify, distribute, or commercially exploit any brand assets or Website content without prior written permission.',

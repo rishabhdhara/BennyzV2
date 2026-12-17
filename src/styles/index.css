@@ -4,22 +4,24 @@
 
 @layer base {
   :root {
-    --brand-canvas: #102823;
-    --brand-surface: #173B35;
-    --brand-obsidian: #0B1E1A;
-    --brand-forest: #173B35;
-    --brand-oxblood: #702B3A;
-    --brand-copper: #A85F3D;
-    --brand-gold: #C19A55;
-    --brand-midnight: #263B5A;
-    --brand-tobacco: #C69B78;
-    --brand-ivory: #EFE6D5;
-    --brand-secondary: #C69B78;
-    --brand-border: #2D524A;
+    --brand-bg: #07180F;
+    --brand-bg-2: #102319;
+    --brand-card: #14271D;
+    --brand-ivory: #E9DCC0;
+    --brand-gold: #B69A68;
+    --brand-burgundy: #77352F;
+    --brand-muted: #B7AE9B;
+    --brand-border: #263E30;
+  }
+
+  html {
+    background-color: var(--brand-bg);
+    color: var(--brand-ivory);
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--brand-canvas);
+    background-color: var(--brand-bg);
     color: var(--brand-ivory);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
@@ -28,9 +30,14 @@
     color-scheme: dark;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+  }
+
   select option {
-    background-color: #0B1E1A;
-    color: #EFE6D5;
+    background-color: var(--brand-bg);
+    color: var(--brand-ivory);
   }
 
   ::-webkit-scrollbar {
@@ -38,20 +45,59 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0B1E1A;
+    background: var(--brand-bg);
   }
   ::-webkit-scrollbar-thumb {
-    background: #2D524A;
+    background: var(--brand-border);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #C19A55;
+    background: var(--brand-gold);
+  }
+}
+
+@layer components {
+  /* Antique-gold notched corner frame inspired by the reference collection cards */
+  .bennyz-arch-card {
+    position: relative;
+    background-color: var(--brand-card);
+    border: 1px solid rgba(182, 154, 104, 0.42);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 4px var(--brand-bg-2), inset 0 0 0 5px rgba(182, 154, 104, 0.22);
+    transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  }
+
+  .bennyz-arch-card:hover {
+    border-color: rgba(182, 154, 104, 0.85);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 4px var(--brand-bg-2),
+      inset 0 0 0 5px rgba(182, 154, 104, 0.4),
+      0 14px 32px -16px rgba(0, 0, 0, 0.65);
+  }
+
+  .bennyz-panel {
+    background-color: var(--brand-card);
+    border: 1px solid rgba(182, 154, 104, 0.32);
+  }
+
+  .bennyz-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-ivory text-brand-bg text-xs font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-brand-gold;
+  }
+
+  .bennyz-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-brand-gold/65 bg-brand-bg/70 text-brand-ivory text-xs font-medium uppercase tracking-[0.16em] transition-colors hover:border-brand-ivory hover:bg-brand-gold hover:text-brand-bg;
   }
 }
 
 @layer utilities {
   .display-heading {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+
+  .wordmark-script {
+    font-family: 'Great Vibes', cursive;
+    letter-spacing: 0.01em;
   }
 
   .nav-link {
@@ -70,17 +116,13 @@
     left: 0;
     width: 0;
     height: 1px;
-    background-color: currentColor;
+    background-color: var(--brand-gold);
     transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .nav-link:hover::after,
   .nav-link.active::after {
     width: 100%;
-  }
-
-  .aspect-editorial {
-    aspect-ratio: 3 / 4;
   }
 
   @keyframes fadeIn {

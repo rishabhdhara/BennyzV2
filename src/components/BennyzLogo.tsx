@@ -1,57 +1,65 @@
 import React from 'react';
 
 interface BennyzLogoProps {
-  variant?: 'dark' | 'light' | 'gold' | 'ink';
+  variant?: 'ivory' | 'gold' | 'dark' | 'light' | 'ink';
   className?: string;
+  size?: 'sm' | 'md' | 'lg' | 'hero';
   height?: number;
 }
 
-const WORDMARK_SRC: Record<NonNullable<BennyzLogoProps['variant']>, string> = {
-  dark: '/logo-wordmark-dark.png',
-  light: '/logo-wordmark-light.png',
-  gold: '/logo-wordmark-gold.png',
-  ink: '/logo-wordmark-ink.png',
+const SIZE_CLASSES: Record<NonNullable<BennyzLogoProps['size']>, string> = {
+  sm: 'text-2xl sm:text-3xl',
+  md: 'text-3xl sm:text-4xl',
+  lg: 'text-4xl sm:text-5xl',
+  hero: 'text-6xl sm:text-7xl lg:text-8xl',
 };
 
-const CREST_SRC: Record<'dark' | 'light' | 'gold', string> = {
-  dark: '/logo-crest-dark.png',
-  light: '/logo-crest-light.png',
-  gold: '/logo-crest-gold.png',
+const COLOR_CLASSES: Record<NonNullable<BennyzLogoProps['variant']>, string> = {
+  ivory: 'text-brand-ivory',
+  light: 'text-brand-ivory',
+  gold: 'text-brand-gold',
+  dark: 'text-brand-bg',
+  ink: 'text-neutral-900',
 };
 
 /**
- * Official BENNYZ horizontal serif wordmark featuring the signature NN shirt-collar crest.
+ * Official BENNYZ script wordmark rendered via Google Fonts ("Great Vibes").
  */
 export const BennyzLogo: React.FC<BennyzLogoProps> = ({
-  variant = 'dark',
+  variant = 'ivory',
   className = '',
-  height = 30,
+  size = 'md',
 }) => {
   return (
-    <img
-      src={WORDMARK_SRC[variant]}
-      alt="BENNYZ"
-      style={{ height: `${height}px` }}
-      className={`w-auto object-contain select-none ${className}`}
-      draggable={false}
-    />
+    <span
+      className={`wordmark-script inline-block leading-none select-none font-normal ${SIZE_CLASSES[size]} ${COLOR_CLASSES[variant]} ${className}`}
+    >
+      Bennyz
+    </span>
   );
 };
 
 /**
- * Official BENNYZ NN shirt-collar crest monogram for labels, favicons, and luxury detailing.
+ * Official BENNYZ NN collar-crest monogram PNG (used for neck-label details).
  */
-export const BennyzMonogram: React.FC<Omit<BennyzLogoProps, 'variant'> & { variant?: 'dark' | 'light' | 'gold' }> = ({
-  variant = 'dark',
-  className = '',
-  height = 36,
-}) => {
+export const BennyzMonogram: React.FC<{
+  variant?: 'dark' | 'light' | 'gold';
+  className?: string;
+  height?: number;
+}> = ({ variant = 'gold', className = '', height = 32 }) => {
+  const srcMap = {
+    dark: '/logo-crest-dark.png',
+    light: '/logo-crest-light.png',
+    gold: '/logo-crest-gold.png',
+  };
   return (
     <img
-      src={CREST_SRC[variant]}
+      src={srcMap[variant]}
       alt="BENNYZ Crest Monogram"
-      style={{ height: `${height}px` }}
-      className={`w-auto object-contain select-none ${className}`}
+      width={height}
+      height={height}
+      style={{ height: `${height}px`, width: 'auto' }}
+      className={`object-contain select-none ${className}`}
       draggable={false}
     />
   );
