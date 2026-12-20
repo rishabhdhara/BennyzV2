@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { getShopifyPublicConfig, shopifyStorefrontFetch } from '../src/services/shopify/client';
 import { testShopifyConnection } from '../src/services/shopify/queries';
 import { mapShopifyProductToProduct } from '../src/services/shopify/mappers';
+import { COLLECTION_CARDS, resolveCollectionCards } from '../src/data/products';
 
 describe('Shopify Storefront client & connection test', () => {
   afterEach(() => {
@@ -155,5 +156,81 @@ describe('Shopify Storefront client & connection test', () => {
     expect(mapped.unavailableSizes).toEqual(['XL']);
     expect(mapped.price).toBe(1799);
     expect(mapped.shopifyVariantIds?.['S']).toBe('gid://shopify/ProductVariant/1');
+  });
+
+  it('assigns each signature tee to its intended collection even when tagged Vintage and showcases front art for Old School', () => {
+    const baseVariants = {
+      edges: [
+        {
+          node: {
+            id: 'gid://shopify/ProductVariant/10',
+            title: 'L',
+            sku: 'TEST-L',
+            availableForSale: true,
+            price: { amount: '1799.0', currencyCode: 'INR' },
+            selectedOptions: [{ name: 'Size', value: 'L' }],
+          },
+        },
+      ],
+    };
+
+    const timeless = mapShopifyProductToProduct({
+      id: '1',
+      handle: 'timeless-bottle-green-oversized-t-shirt',
+      title: 'TIMELESS — Bottle Green Oversized T-Shirt',
+      description: '',
+      productType: 'Oversized Tshirts',
+      tags: ['TIMELESS', 'Vintage'],
+      images: {
+        edges: [
+          { node: { url: 'https://cdn.shopify.com/TIMELESS.png', altText: null, width: 1024, height: 1536 } },
+          { node: { url: 'https://cdn.shopify.com/TIMELESS_BACK.png', altText: null, width: 1024, height: 1536 } },
+        ],
+      },
+      variants: baseVariants,
+    });
+
+    const sundayclub = mapShopifyProductToProduct({
+      id: '2',
+      handle: 'sundayclub-cream-oversized-t-shirt',
+      title: 'SUNDAYCLUB — Cream Oversized T-Shirt',
+      description: '',
+      productType: 'Oversized Tshirts',
+      tags: ['SUNDAYCLUB', 'Vintage', 'Retro'],
+      images: {
+        edges: [
+          { node: { url: 'https://cdn.shopify.com/crm.jpg', altText: null, width: 1213, height: 1296 } },
+          { node: { url: 'https://cdn.shopify.com/crm2.png', altText: null, width: 1213, height: 1296 } },
+        ],
+      },
+      variants: baseVariants,
+    });
+
+    const lastShow = mapShopifyProductToProduct({
+      id: '3',
+      handle: 'the-last-show-black-oversized-t-shirt',
+      title: 'THE LAST SHOW — Black Oversized T-Shirt',
+      description: '',
+      productType: 'Oversized Tshirts',
+      tags: ['THE LAST SHOW', 'BOLLYWOOD', 'Vintage'],
+      images: {
+        edges: [
+          { node: { url: 'https://cdn.shopify.com/s/files/blk.jpg', altText: null, width: 1215, height: 1295 } },
+          { node: { url: 'https://cdn.shopify.com/s/files/blk2.jpg', altText: null, width: 1214, height: 1296 } },
+        ],
+      },
+      variants: baseVariants,
+    });
+
+    expect(timeless.collection).toBe('PREMIUM');
+    expect(sundayclub.collection).toBe('OLD SCHOOL');
+    expect(lastShow.collection).toBe('VINTAGE');
+    expect(lastShow.images.front.src).toContain('blk2.jpg');
+    expect(lastShow.images.back.src).toContain('blk.jpg');
+
+    const cards = resolveCollectionCards(COLLECTION_CARDS, [timeless, sundayclub, lastShow], 'shopify');
+    expect(cards.find((c) => c.key === 'PREMIUM')?.image.src).toContain('TIMELESS_BACK.png');
+    expect(cards.find((c) => c.key === 'VINTAGE')?.image.src).toContain('blk.jpg');
+    expect(cards.find((c) => c.key === 'OLD SCHOOL')?.image.src).toContain('crm.jpg');
   });
 });

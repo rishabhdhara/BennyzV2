@@ -1,24 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { COLLECTION_CARDS } from '../data/products';
+import { COLLECTION_CARDS, resolveCollectionCards } from '../data/products';
 import { useCommerce } from '../context/CommerceContext';
 import { ArchCard, FourPointStar, OrnateDivider } from '../components/BrandOrnaments';
 import { Seo } from '../components/Seo';
 
 export const Collections: React.FC = () => {
   const { products, provider } = useCommerce();
-  const displayCollections = COLLECTION_CARDS.map((col) => {
-    if (provider !== 'shopify') return col;
-    const match = products.find((p) => p.collection === col.key);
-    if (!match) return col;
-    return {
-      ...col,
-      productSlug: match.slug,
-      image: match.images.back?.src ? match.images.back : match.images.front,
-      isPlaceholder: false,
-    };
-  });
+  const displayCollections = resolveCollectionCards(COLLECTION_CARDS, products, provider);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">

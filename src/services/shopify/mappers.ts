@@ -13,29 +13,31 @@ import type { ShopifyCart, ShopifyImageNode, ShopifyProductNode } from './types'
 const VALID_COLLECTIONS: CollectionKey[] = ['PREMIUM', 'SOFT', 'VINTAGE', 'OLD SCHOOL'];
 
 function normalizeCollection(node: ShopifyProductNode): CollectionKey {
-  const candidates = [
-    ...(node.collections?.edges.map((e) => e.node.title.toUpperCase()) || []),
-    node.productType.toUpperCase(),
-    ...node.tags.map((t) => t.toUpperCase()),
-    node.handle.toUpperCase(),
-    node.title.toUpperCase(),
-  ];
+  const collectionTitles = (node.collections?.edges.map((e) => e.node.title.toUpperCase()) || []);
+  for (const title of collectionTitles) {
+    const exact = VALID_COLLECTIONS.find((c) => title.includes(c));
+    if (exact) return exact;
+  }
 
-  for (const cand of candidates) {
+  const identity = `${node.title} ${node.handle} ${node.productType} ${node.tags.join(' ')}`.toUpperCase();
+  if (identity.includes('TIMELESS') || identity.includes('BOTTLE GREEN') || identity.includes('FOREST')) {
+    return 'PREMIUM';
+  }
+  if (identity.includes('BLOOM') || identity.includes('SKY BLUE') || identity.includes('COOL BLUE') || identity.includes('FLORAL')) {
+    return 'SOFT';
+  }
+  if (identity.includes('SUNDAY') || identity.includes('CREAM') || identity.includes('IVORY')) {
+    return 'OLD SCHOOL';
+  }
+  if (identity.includes('LAST SHOW') || identity.includes('BOLLYWOOD')) {
+    return 'VINTAGE';
+  }
+
+  for (const cand of [node.productType.toUpperCase(), ...node.tags.map((t) => t.toUpperCase())]) {
     const exact = VALID_COLLECTIONS.find((c) => cand.includes(c));
     if (exact) return exact;
   }
 
-  const joined = candidates.join(' ');
-  if (joined.includes('BLOOM') || joined.includes('SKY BLUE') || joined.includes('FLORAL')) {
-    return 'SOFT';
-  }
-  if (joined.includes('LAST SHOW') || joined.includes('BOLLYWOOD') || joined.includes('VINTAGE')) {
-    return 'VINTAGE';
-  }
-  if (joined.includes('SUNDAY') || joined.includes('CREAM') || joined.includes('RETRO')) {
-    return 'OLD SCHOOL';
-  }
   return 'PREMIUM';
 }
 
@@ -87,9 +89,17 @@ function cleanTagline(description: string, fallback: string): string {
 export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
   const collection = normalizeCollection(node);
   const images = node.images.edges.map((e) => e.node);
-  const frontImg = mapImage(images[0], `${node.title} — front view`, 'Front View');
-  const backImg = images[1]
-    ? mapImage(images[1], `${node.title} — back view`, 'Back View')
+  // In Shopify, THE LAST SHOW leads with its Bollywood back artwork (blk.jpg) before the chest-script front (blk2.jpg).
+  const isBackUploadedFirst =
+    images.length >= 2 &&
+    /\/blk\.[^/]+$/i.test(images[0].url.split('?')[0]) &&
+    /\/blk2\.[^/]+$/i.test(images[1].url.split('?')[0]);
+  const frontSource = isBackUploadedFirst ? images[1] : images[0];
+  const backSource = isBackUploadedFirst ? images[0] : images[1];
+
+  const frontImg = mapImage(frontSource, `${node.title} — front view`, 'Front View');
+  const backImg = backSource
+    ? mapImage(backSource, `${node.title} — back view`, 'Back View')
     : frontImg;
   const detailImgs = images.slice(2).map((img, i) =>
     mapImage(img, `${node.title} — detail ${i + 1}`, `Detail ${i + 1}`)

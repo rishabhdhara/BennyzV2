@@ -1,4 +1,4 @@
-import { CollectionCardMeta, LookbookLook, Product } from '../types';
+import { CollectionCardMeta, CollectionKey, LookbookLook, Product, ProductImageAsset } from '../types';
 import { CATALOG_CONFIG } from './catalog.config';
 import { SPEC_PLACEHOLDERS } from './siteConfig';
 
@@ -52,10 +52,39 @@ export const COLLECTION_CARDS: CollectionCardMeta[] = CATALOG_CONFIG.map((item) 
   title: item.collectionTitle,
   subtitle: item.collectionSubtitle,
   productSlug: item.slug,
-  image: item.images.back,
+  image: item.collection === 'OLD SCHOOL' ? item.images.front : item.images.back,
   isPlaceholder: item.isCollectionPlaceholder,
   placeholderNote: item.collectionPlaceholderNote,
 }));
+
+export function getCollectionShowcaseImage(
+  collection: CollectionKey,
+  product: Product
+): ProductImageAsset {
+  // Old School (Sundayclub / Sunday Ivory) carries its main graphic on the front; back is plain.
+  if (collection === 'OLD SCHOOL') {
+    return product.images.front;
+  }
+  return product.images.back?.src ? product.images.back : product.images.front;
+}
+
+export function resolveCollectionCards(
+  cards: CollectionCardMeta[],
+  products: Product[],
+  provider: 'local' | 'shopify'
+): CollectionCardMeta[] {
+  if (provider !== 'shopify') return cards;
+  return cards.map((col) => {
+    const match = products.find((p) => p.collection === col.key);
+    if (!match) return col;
+    return {
+      ...col,
+      productSlug: match.slug,
+      image: getCollectionShowcaseImage(col.key, match),
+      isPlaceholder: false,
+    };
+  });
+}
 
 export const LOOKBOOK_LOOKS: LookbookLook[] = [
   {

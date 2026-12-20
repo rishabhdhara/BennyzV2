@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { COLLECTION_CARDS, LOOKBOOK_LOOKS } from '../data/products';
+import { COLLECTION_CARDS, LOOKBOOK_LOOKS, resolveCollectionCards } from '../data/products';
 import { useCommerce } from '../context/CommerceContext';
 import { ProductCard } from '../components/ProductCard';
 import { BRAND_CONFIG } from '../data/siteConfig';
@@ -13,17 +13,7 @@ export const Home: React.FC = () => {
   const { products, provider, loading: productsLoading, error: productsError, configError } = useCommerce();
   const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 4);
   const bestsellers = products.filter((p) => p.isBestseller).slice(0, 4);
-  const displayCollections = COLLECTION_CARDS.map((col) => {
-    if (provider !== 'shopify') return col;
-    const match = products.find((p) => p.collection === col.key);
-    if (!match) return col;
-    return {
-      ...col,
-      productSlug: match.slug,
-      image: match.images.back?.src ? match.images.back : match.images.front,
-      isPlaceholder: false,
-    };
-  });
+  const displayCollections = resolveCollectionCards(COLLECTION_CARDS, products, provider);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
