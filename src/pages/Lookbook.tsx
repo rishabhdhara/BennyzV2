@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LOOKBOOK_LOOKS } from '../data/products';
+import { LOOKBOOK_LOOKS, resolveLookbookLooks } from '../data/products';
 import { useCommerce } from '../context/CommerceContext';
 import { ArrowRight, MapPin, Tag } from 'lucide-react';
 import { formatPrice } from '../utils/formatters';
 import { Seo } from '../components/Seo';
 
 export const Lookbook: React.FC = () => {
-  const { products } = useCommerce();
+  const { products, provider } = useCommerce();
+  const displayLooks = resolveLookbookLooks(LOOKBOOK_LOOKS, products, provider);
   const [activeLookId, setActiveLookId] = useState<string>(LOOKBOOK_LOOKS[0].id);
 
-  const activeLook = LOOKBOOK_LOOKS.find((l) => l.id === activeLookId) || LOOKBOOK_LOOKS[0];
+  const activeLook = displayLooks.find((l) => l.id === activeLookId) || displayLooks[0];
   const taggedProducts = products.filter(
     (p) =>
       activeLook.taggedProductIds.includes(p.id) ||
@@ -34,7 +35,7 @@ export const Lookbook: React.FC = () => {
 
       {/* Featured Look Spread */}
       <div className="bg-brand-bg-2 text-brand-ivory grid grid-cols-1 lg:grid-cols-12 border border-brand-gold/35 rounded-xl overflow-hidden">
-        <div className="lg:col-span-8 relative min-h-[380px] sm:min-h-[520px] overflow-hidden bg-brand-bg">
+        <div className="lg:col-span-6 relative min-h-[380px] sm:min-h-[540px] flex items-center justify-center overflow-hidden bg-brand-bg p-4 sm:p-6">
           <img
             src={activeLook.image.src}
             alt={activeLook.image.alt}
@@ -42,7 +43,7 @@ export const Lookbook: React.FC = () => {
             height={activeLook.image.height}
             loading="eager"
             decoding="async"
-            className="w-full h-full object-cover object-center"
+            className="w-full max-h-[560px] object-contain"
           />
           <div className="absolute top-5 left-5 bg-brand-bg/90 px-3 py-1.5 border border-brand-gold/40 rounded-full text-[10px] font-mono tracking-[0.14em] text-brand-gold uppercase flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5" />
@@ -50,7 +51,7 @@ export const Lookbook: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-4 p-7 sm:p-10 flex flex-col justify-between gap-8 bg-brand-card">
+        <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between gap-8 bg-brand-card">
           <div className="space-y-4">
             <span className="text-[10px] font-mono tracking-[0.2em] text-brand-gold uppercase block">
               {activeLook.edition}
@@ -113,12 +114,12 @@ export const Lookbook: React.FC = () => {
             All Stories
           </h2>
           <span className="text-xs font-mono text-brand-muted">
-            {LOOKBOOK_LOOKS.length} Looks
+            {displayLooks.length} Looks
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {LOOKBOOK_LOOKS.map((look) => (
+          {displayLooks.map((look) => (
             <button
               key={look.id}
               type="button"

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { getShopifyPublicConfig, shopifyStorefrontFetch } from '../src/services/shopify/client';
 import { testShopifyConnection } from '../src/services/shopify/queries';
 import { mapShopifyProductToProduct } from '../src/services/shopify/mappers';
-import { COLLECTION_CARDS, resolveCollectionCards } from '../src/data/products';
+import { COLLECTION_CARDS, LOOKBOOK_LOOKS, resolveCollectionCards, resolveLookbookLooks } from '../src/data/products';
 
 describe('Shopify Storefront client & connection test', () => {
   afterEach(() => {
@@ -234,5 +234,10 @@ describe('Shopify Storefront client & connection test', () => {
     expect(cards.find((c) => c.key === 'PREMIUM')?.image.src).toContain('TIMELESS_BACK.png');
     expect(cards.find((c) => c.key === 'VINTAGE')?.image.src).toContain('blk.jpg');
     expect(cards.find((c) => c.key === 'OLD SCHOOL')?.image.src).toContain('crm.jpg');
+
+    const looks = resolveLookbookLooks(LOOKBOOK_LOOKS, [timeless, sundayclub, lastShow], 'shopify');
+    expect(looks.find((l) => l.id === 'look-time-moves')?.image.src).toContain('TIMELESS_BACK.png');
+    expect(looks.find((l) => l.id === 'look-bollywood')?.image.src).toContain('blk.jpg');
+    expect(looks.find((l) => l.id === 'look-sunday')?.image.src).toContain('crm.jpg');
   });
 });

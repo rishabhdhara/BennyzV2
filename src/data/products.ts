@@ -86,6 +86,39 @@ export function resolveCollectionCards(
   });
 }
 
+const LOOK_COLLECTION_MAP: Array<{ matchPrefix: string; collection: CollectionKey }> = [
+  { matchPrefix: 'PREMIUM', collection: 'PREMIUM' },
+  { matchPrefix: 'SOFT', collection: 'SOFT' },
+  { matchPrefix: 'VINTAGE', collection: 'VINTAGE' },
+  { matchPrefix: 'OLD SCHOOL', collection: 'OLD SCHOOL' },
+];
+
+export function resolveLookbookLooks(
+  looks: LookbookLook[],
+  products: Product[],
+  provider: 'local' | 'shopify'
+): LookbookLook[] {
+  if (provider !== 'shopify') return looks;
+  return looks.map((look) => {
+    const mapping = LOOK_COLLECTION_MAP.find((m) =>
+      look.edition.toUpperCase().startsWith(m.matchPrefix)
+    );
+    if (!mapping) return look;
+    const match = products.find((p) => p.collection === mapping.collection);
+    if (!match) return look;
+    return {
+      ...look,
+      image: getCollectionShowcaseImage(mapping.collection, match),
+      edition: `${mapping.collection} COLLECTION`,
+      stylingNotes:
+        mapping.collection === 'OLD SCHOOL'
+          ? `Clean varsity typography chest print with plain cream back — ${match.name}.`
+          : look.stylingNotes,
+      taggedProductIds: [match.id],
+    };
+  });
+}
+
 export const LOOKBOOK_LOOKS: LookbookLook[] = [
   {
     id: 'look-time-moves',
