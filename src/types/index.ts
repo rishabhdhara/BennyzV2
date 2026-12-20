@@ -50,12 +50,13 @@ export interface Product {
   colors: ProductColor[];
   defaultColor: ProductColor;
   availableSizes: ProductSize[];
+  unavailableSizes?: ProductSize[];
   images: ProductImages;
   specifications: ProductSpecification;
   isNewArrival: boolean;
   isBestseller: boolean;
   releaseTag: string;
-  /** Optional Shopify Variant GIDs keyed by `${colorCode}-${size}` when Shopify is active */
+  /** Optional Shopify Variant GIDs keyed by `${colorCode}-${size}` or `${size}` when Shopify is active */
   shopifyVariantIds?: Record<string, string>;
 }
 

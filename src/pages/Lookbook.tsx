@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LOOKBOOK_LOOKS, PRODUCTS } from '../data/products';
+import { LOOKBOOK_LOOKS } from '../data/products';
+import { useCommerce } from '../context/CommerceContext';
 import { ArrowRight, MapPin, Tag } from 'lucide-react';
 import { formatPrice } from '../utils/formatters';
 import { Seo } from '../components/Seo';
 
 export const Lookbook: React.FC = () => {
+  const { products } = useCommerce();
   const [activeLookId, setActiveLookId] = useState<string>(LOOKBOOK_LOOKS[0].id);
 
   const activeLook = LOOKBOOK_LOOKS.find((l) => l.id === activeLookId) || LOOKBOOK_LOOKS[0];
-  const taggedProducts = PRODUCTS.filter((p) => activeLook.taggedProductIds.includes(p.id));
+  const taggedProducts = products.filter(
+    (p) =>
+      activeLook.taggedProductIds.includes(p.id) ||
+      activeLook.edition.startsWith(p.collection)
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16">

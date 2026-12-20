@@ -1,5 +1,85 @@
-import { shopifyStorefrontFetch } from './client';
+import { getShopifyPublicConfig, ShopifyClientError, shopifyStorefrontFetch } from './client';
 import type { ShopifyCollectionNode, ShopifyProductNode } from './types';
+
+export interface ShopifyConnectionTestResult {
+  ok: boolean;
+  storeDomain: string;
+  apiVersion: string;
+  shopName?: string;
+  primaryDomain?: string;
+  currencyCode?: string;
+  productCount?: number;
+  productHandles?: string[];
+  error?: string;
+  errorCode?: ShopifyClientError['code'];
+}
+
+export const SHOP_CONNECTION_TEST_QUERY = `
+  query ShopifyConnectionTest {
+    shop {
+      name
+      primaryDomain {
+        url
+      }
+      paymentSettings {
+        currencyCode
+      }
+    }
+    products(first: 10) {
+      edges {
+        node {
+          id
+          handle
+          title
+        }
+      }
+    }
+  }
+`;
+
+export async function testShopifyConnection(): Promise<ShopifyConnectionTestResult> {
+  const cfg = getShopifyPublicConfig();
+  try {
+    const data = await shopifyStorefrontFetch<{
+      shop: {
+        name: string;
+        primaryDomain?: { url?: string } | null;
+        paymentSettings?: { currencyCode?: string } | null;
+      };
+      products: {
+        edges: Array<{ node: { id: string; handle: string; title: string } }>;
+      };
+    }>(SHOP_CONNECTION_TEST_QUERY);
+
+    const handles = data.products.edges.map((e) => e.node.handle);
+    return {
+      ok: true,
+      storeDomain: cfg.storeDomain,
+      apiVersion: cfg.apiVersion,
+      shopName: data.shop.name,
+      primaryDomain: data.shop.primaryDomain?.url,
+      currencyCode: data.shop.paymentSettings?.currencyCode,
+      productCount: handles.length,
+      productHandles: handles,
+    };
+  } catch (err) {
+    if (err instanceof ShopifyClientError) {
+      return {
+        ok: false,
+        storeDomain: cfg.storeDomain,
+        apiVersion: cfg.apiVersion,
+        error: err.message,
+        errorCode: err.code,
+      };
+    }
+    return {
+      ok: false,
+      storeDomain: cfg.storeDomain,
+      apiVersion: cfg.apiVersion,
+      error: err instanceof Error ? err.message : 'Unknown connection error.',
+    };
+  }
+}
 
 const PRODUCT_FRAGMENT = `
   fragment ProductFields on Product {

@@ -10,9 +10,20 @@ import { ArchCard, BotanicalClockFiligree, FourPointStar, OrnateDivider } from '
 import { Seo } from '../components/Seo';
 
 export const Home: React.FC = () => {
-  const { products, loading: productsLoading, error: productsError, configError } = useCommerce();
+  const { products, provider, loading: productsLoading, error: productsError, configError } = useCommerce();
   const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 4);
   const bestsellers = products.filter((p) => p.isBestseller).slice(0, 4);
+  const displayCollections = COLLECTION_CARDS.map((col) => {
+    if (provider !== 'shopify') return col;
+    const match = products.find((p) => p.collection === col.key);
+    if (!match) return col;
+    return {
+      ...col,
+      productSlug: match.slug,
+      image: match.images.back?.src ? match.images.back : match.images.front,
+      isPlaceholder: false,
+    };
+  });
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -159,7 +170,7 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {COLLECTION_CARDS.map((col, idx) => (
+            {displayCollections.map((col, idx) => (
               <ArchCard key={col.key} className="flex flex-col">
                 <div className="px-5 pt-6 pb-3 text-center">
                   <OrnateDivider label={col.key} />

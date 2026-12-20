@@ -129,9 +129,14 @@ export const ProductDetails: React.FC = () => {
     }
   };
 
+  const sizeRangeLabel =
+    product.availableSizes.length > 1
+      ? `${product.availableSizes[0]}–${product.availableSizes[product.availableSizes.length - 1]}`
+      : product.availableSizes[0] || 'available';
+
   const handleAddToCart = () => {
     if (!selectedSize) {
-      setSizeError('Please select a size (S–XXL) before adding to your bag.');
+      setSizeError(`Please select a size (${sizeRangeLabel}) before adding to your bag.`);
       return;
     }
     setSizeError(null);
@@ -140,7 +145,7 @@ export const ProductDetails: React.FC = () => {
 
   const handleBuyNow = () => {
     if (!selectedSize) {
-      setSizeError('Please select a size (S–XXL) to continue.');
+      setSizeError(`Please select a size (${sizeRangeLabel}) to continue.`);
       return;
     }
     setSizeError(null);
@@ -375,19 +380,27 @@ export const ProductDetails: React.FC = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-5 gap-2">
+            <div
+              className={`grid gap-2 ${
+                product.availableSizes.length === 4 ? 'grid-cols-4' : 'grid-cols-5'
+              }`}
+            >
               {product.availableSizes.map((size) => {
                 const isSelected = selectedSize === size;
+                const unavailable = product.unavailableSizes?.includes(size);
                 return (
                   <button
                     key={size}
                     type="button"
+                    disabled={unavailable}
                     onClick={() => {
                       setSelectedSize(size);
                       setSizeError(null);
                     }}
                     className={`py-3 text-xs font-mono font-medium border rounded transition-colors ${
-                      isSelected
+                      unavailable
+                        ? 'bg-brand-bg/50 border-brand-border/40 text-brand-muted/40 cursor-not-allowed line-through'
+                        : isSelected
                         ? 'bg-brand-ivory text-brand-bg border-brand-ivory font-semibold'
                         : 'bg-brand-card border-brand-gold/35 text-brand-ivory hover:border-brand-gold'
                     }`}
@@ -406,7 +419,7 @@ export const ProductDetails: React.FC = () => {
               </p>
             ) : (
               <p className="text-[11px] text-brand-muted">
-                Select a size (S–XXL) to add this tee to your bag.
+                Select a size ({sizeRangeLabel}) to add this tee to your bag.
               </p>
             )}
           </div>
@@ -463,7 +476,7 @@ export const ProductDetails: React.FC = () => {
                 BENNYZ Garment Mark
               </span>
               <p className="text-xs text-brand-ivory">
-                {product.collection} · {selectedSize || 'S–XXL'}
+                {product.collection} · {selectedSize || sizeRangeLabel}
               </p>
             </div>
             <div className="px-3 py-2 bg-brand-bg border border-brand-gold/40 rounded">

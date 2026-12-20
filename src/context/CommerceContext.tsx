@@ -24,12 +24,13 @@ const CommerceContext = createContext<CommerceContextType | undefined>(undefined
 
 export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const cfg = getShopifyPublicConfig();
+  const missingVarsText = cfg.missingVars.join(', ');
   const [products, setProducts] = useState<Product[]>(cfg.provider === 'local' ? PRODUCTS : []);
   const [loading, setLoading] = useState<boolean>(cfg.provider === 'shopify' && cfg.isConfigured);
   const [error, setError] = useState<string | null>(null);
   const [configError, setConfigError] = useState<string | null>(
     cfg.provider === 'shopify' && !cfg.isConfigured
-      ? `Shopify commerce is enabled, but required environment variables are missing: ${cfg.missingVars.join(', ')}.`
+      ? `Shopify commerce is enabled, but required environment variables are missing: ${missingVarsText}.`
       : null
   );
 
@@ -46,7 +47,7 @@ export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setProducts([]);
       setLoading(false);
       setConfigError(
-        `Shopify commerce is enabled, but required environment variables are missing: ${cfg.missingVars.join(', ')}.`
+        `Shopify commerce is enabled, but required environment variables are missing: ${missingVarsText}.`
       );
       return;
     }
@@ -68,7 +69,7 @@ export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } finally {
       setLoading(false);
     }
-  }, [cfg.provider, cfg.isConfigured, cfg.missingVars]);
+  }, [cfg.provider, cfg.isConfigured, missingVarsText]);
 
   useEffect(() => {
     loadProducts();
@@ -82,7 +83,7 @@ export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       if (!cfg.isConfigured) {
         throw new ShopifyClientError(
-          `Shopify is not configured. Missing: ${cfg.missingVars.join(', ')}.`,
+          `Shopify is not configured. Missing: ${missingVarsText}.`,
           'CONFIG_MISSING'
         );
       }
@@ -93,7 +94,7 @@ export const CommerceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const node = await fetchShopifyProductByHandle(slug);
       return node ? mapShopifyProductToProduct(node) : null;
     },
-    [cfg.provider, cfg.isConfigured, cfg.missingVars, products]
+    [cfg.provider, cfg.isConfigured, missingVarsText, products]
   );
 
   return (

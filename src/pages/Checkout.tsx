@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useCommerce } from '../context/CommerceContext';
 import { formatPrice, checkIndianPinCode } from '../utils/formatters';
 import { loadRazorpayScript, RazorpaySuccessResponse } from '../utils/razorpay';
 import { PaymentMethod, ShippingAddress } from '../types';
@@ -50,7 +51,8 @@ interface OrderConfirmation {
 }
 
 export const Checkout: React.FC = () => {
-  const { cart, subtotal, discount, discountCode, shippingFee, total, clearCart } = useCart();
+  const { cart, subtotal, discount, discountCode, shippingFee, total, clearCart, checkoutUrl, cartLoading, cartError, refreshShopifyCart } = useCart();
+  const { provider } = useCommerce();
   const { user, session, profile } = useAuth();
   const navigate = useNavigate();
 
@@ -372,6 +374,93 @@ export const Checkout: React.FC = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (provider === 'shopify') {
+    const handleShopifyCheckout = async () => {
+      const latestUrl = (await refreshShopifyCart()) || checkoutUrl;
+      if (latestUrl) {
+        window.location.assign(latestUrl);
+      }
+    };
+
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        <Seo title="Checkout" description="Continue to Shopify secure checkout for your BENNYZ order." />
+        <div className="bg-brand-card border border-brand-gold/35 rounded-xl p-6 sm:p-10 space-y-6">
+          <div className="space-y-2 border-b border-brand-border pb-4">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
+              Shopify Hosted Checkout
+            </span>
+            <h1 className="font-display text-3xl font-semibold text-brand-ivory">
+              Ready to Checkout
+            </h1>
+            <p className="text-xs text-brand-muted">
+              Your bag is synced with Shopify. Click below to complete shipping and payment on Shopify&apos;s secure checkout.
+            </p>
+          </div>
+
+          {cartError && (
+            <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-lg p-3.5 text-xs text-brand-ivory">
+              {cartError}
+            </div>
+          )}
+
+          {cart.length === 0 ? (
+            <div className="py-8 text-center space-y-4">
+              <p className="text-xs text-brand-muted">Your bag is currently empty.</p>
+              <Link to="/shop" className="bennyz-btn-primary">
+                <span>Browse Shop</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="divide-y divide-brand-border">
+                {cart.map((item) => (
+                  <div key={item.id} className="py-3 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        width={48}
+                        height={56}
+                        className="w-12 h-14 object-cover border border-brand-gold/25 rounded-sm bg-brand-bg"
+                      />
+                      <div>
+                        <p className="font-medium text-brand-ivory">{item.name}</p>
+                        <p className="text-[11px] text-brand-muted">
+                          {item.color.name} · Size {item.size} · Qty {item.quantity}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-semibold text-brand-gold">
+                      {formatPrice(item.price * item.quantity)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-between items-center pt-4 border-t border-brand-border text-sm font-semibold text-brand-ivory">
+                <span>Subtotal</span>
+                <span className="text-brand-gold">{formatPrice(subtotal)}</span>
+              </div>
+
+              <button
+                type="button"
+                disabled={cartLoading}
+                onClick={handleShopifyCheckout}
+                className="w-full bennyz-btn-primary py-4 disabled:opacity-50"
+              >
+                <Lock className="w-4 h-4" />
+                <span>{cartLoading ? 'Verifying Cart...' : 'Continue to Shopify Checkout'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (completedOrder) {
     const invoiceUrl = `/invoice/${encodeURIComponent(completedOrder.orderId)}?contact=${encodeURIComponent(completedOrder.address.email)}`;

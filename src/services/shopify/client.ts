@@ -10,7 +10,7 @@ export interface ShopifyPublicConfig {
 }
 
 export class ShopifyClientError extends Error {
-  readonly code: 'CONFIG_MISSING' | 'NETWORK' | 'TIMEOUT' | 'HTTP' | 'GRAPHQL';
+  readonly code: 'CONFIG_MISSING' | 'INVALID_CONFIG' | 'NETWORK' | 'TIMEOUT' | 'HTTP' | 'GRAPHQL';
   readonly status?: number;
 
   constructor(
@@ -35,16 +35,22 @@ export function getShopifyPublicConfig(): ShopifyPublicConfig {
     .trim()
     .replace(/^https?:\/\//i, '')
     .replace(/\/+$/, '');
+
+  // Prefer VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN; keep VITE_SHOPIFY_STOREFRONT_TOKEN as fallback
   const storefrontToken = (
-    (import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN as string | undefined) || ''
+    (import.meta.env.VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN as string | undefined) ||
+    (import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN as string | undefined) ||
+    ''
   ).trim();
+
   const apiVersion = (
-    (import.meta.env.VITE_SHOPIFY_API_VERSION as string | undefined) || '2025-01'
+    (import.meta.env.VITE_SHOPIFY_API_VERSION as string | undefined) || ''
   ).trim();
 
   const missingVars: string[] = [];
   if (!storeDomain) missingVars.push('VITE_SHOPIFY_STORE_DOMAIN');
-  if (!storefrontToken) missingVars.push('VITE_SHOPIFY_STOREFRONT_TOKEN');
+  if (!storefrontToken) missingVars.push('VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN');
+  if (!apiVersion) missingVars.push('VITE_SHOPIFY_API_VERSION');
 
   return {
     provider,
@@ -58,6 +64,19 @@ export function getShopifyPublicConfig(): ShopifyPublicConfig {
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
+function mapHttpErrorMessage(status: number): string {
+  if (status === 401 || status === 403) {
+    return 'Shopify Storefront token was rejected (401/403). Verify VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN and Headless channel scopes.';
+  }
+  if (status === 404) {
+    return 'Shopify Storefront endpoint not found (404). Verify VITE_SHOPIFY_STORE_DOMAIN and VITE_SHOPIFY_API_VERSION.';
+  }
+  if (status === 429) {
+    return 'Shopify Storefront API rate limit reached (429). Please retry shortly.';
+  }
+  return `Shopify Storefront request failed (${status}).`;
+}
+
 export async function shopifyStorefrontFetch<TData>(
   query: string,
   variables: Record<string, unknown> = {},
@@ -68,6 +87,13 @@ export async function shopifyStorefrontFetch<TData>(
     throw new ShopifyClientError(
       `Shopify Storefront API is not configured. Missing: ${cfg.missingVars.join(', ')}.`,
       'CONFIG_MISSING'
+    );
+  }
+
+  if (!/^\d{4}-\d{2}$/.test(cfg.apiVersion)) {
+    throw new ShopifyClientError(
+      `Invalid VITE_SHOPIFY_API_VERSION "${cfg.apiVersion}". Expected YYYY-MM (e.g. 2026-10).`,
+      'INVALID_CONFIG'
     );
   }
 
@@ -87,11 +113,7 @@ export async function shopifyStorefrontFetch<TData>(
     });
 
     if (!res.ok) {
-      throw new ShopifyClientError(
-        `Shopify Storefront request failed (${res.status}).`,
-        'HTTP',
-        res.status
-      );
+      throw new ShopifyClientError(mapHttpErrorMessage(res.status), 'HTTP', res.status);
     }
 
     const payload = (await res.json()) as {

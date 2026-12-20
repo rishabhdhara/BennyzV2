@@ -183,18 +183,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priorityImage
                 <span>Added to Bag</span>
               </div>
             ) : (
-              <div className="grid grid-cols-5 gap-1.5">
-                {product.availableSizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={(e) => handleQuickAdd(size, e)}
-                    className="py-1 text-[10px] font-mono border border-brand-gold/35 bg-brand-card text-brand-ivory hover:bg-brand-gold hover:text-brand-bg hover:border-brand-gold transition-colors rounded-sm"
-                    aria-label={`Quick add ${product.name} size ${size}`}
-                  >
-                    {size}
-                  </button>
-                ))}
+              <div
+                className={`grid gap-1.5 ${
+                  product.availableSizes.length === 4 ? 'grid-cols-4' : 'grid-cols-5'
+                }`}
+              >
+                {product.availableSizes.map((size) => {
+                  const unavailable = product.unavailableSizes?.includes(size);
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={unavailable}
+                      onClick={(e) => handleQuickAdd(size, e)}
+                      className={`py-1 text-[10px] font-mono border transition-colors rounded-sm ${
+                        unavailable
+                          ? 'border-brand-border/40 bg-brand-bg/60 text-brand-muted/40 cursor-not-allowed line-through'
+                          : 'border-brand-gold/35 bg-brand-card text-brand-ivory hover:bg-brand-gold hover:text-brand-bg hover:border-brand-gold'
+                      }`}
+                      aria-label={`Quick add ${product.name} size ${size}`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

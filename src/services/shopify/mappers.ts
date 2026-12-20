@@ -17,15 +17,33 @@ function normalizeCollection(node: ShopifyProductNode): CollectionKey {
     ...(node.collections?.edges.map((e) => e.node.title.toUpperCase()) || []),
     node.productType.toUpperCase(),
     ...node.tags.map((t) => t.toUpperCase()),
+    node.handle.toUpperCase(),
+    node.title.toUpperCase(),
   ];
+
   for (const cand of candidates) {
-    const found = VALID_COLLECTIONS.find((c) => cand.includes(c));
-    if (found) return found;
+    const exact = VALID_COLLECTIONS.find((c) => cand.includes(c));
+    if (exact) return exact;
+  }
+
+  const joined = candidates.join(' ');
+  if (joined.includes('BLOOM') || joined.includes('SKY BLUE') || joined.includes('FLORAL')) {
+    return 'SOFT';
+  }
+  if (joined.includes('LAST SHOW') || joined.includes('BOLLYWOOD') || joined.includes('VINTAGE')) {
+    return 'VINTAGE';
+  }
+  if (joined.includes('SUNDAY') || joined.includes('CREAM') || joined.includes('RETRO')) {
+    return 'OLD SCHOOL';
   }
   return 'PREMIUM';
 }
 
-function mapImage(img: ShopifyImageNode | undefined, fallbackAlt: string, label?: string): ProductImageAsset {
+function mapImage(
+  img: ShopifyImageNode | undefined,
+  fallbackAlt: string,
+  label?: string
+): ProductImageAsset {
   return {
     src: img?.url || '',
     width: img?.width || 656,
@@ -40,13 +58,30 @@ function colorCodeFromName(name: string): string {
   return (clean.slice(0, 3) || 'CLR').padEnd(3, 'X');
 }
 
+function inferColorNameFromProduct(node: ShopifyProductNode): string {
+  const hay = `${node.title} ${node.tags.join(' ')} ${node.handle}`.toLowerCase();
+  if (hay.includes('bottle green') || hay.includes('forest green')) return 'Bottle Green';
+  if (hay.includes('sky blue') || hay.includes('cool blue')) return 'Sky Blue';
+  if (hay.includes('cream')) return 'Cream';
+  if (hay.includes('ivory')) return 'Ivory';
+  if (hay.includes('black')) return 'Black';
+  return 'Standard';
+}
+
 function colorHexFromName(name: string): string {
   const n = name.toLowerCase();
-  if (n.includes('forest') || n.includes('green')) return '#0F2A1D';
+  if (n.includes('bottle') || n.includes('forest') || n.includes('green')) return '#0F2A1D';
   if (n.includes('blue') || n.includes('sky')) return '#84B7D7';
   if (n.includes('black')) return '#151515';
-  if (n.includes('ivory') || n.includes('cream')) return '#EDE2CB';
+  if (n.includes('cream') || n.includes('ivory')) return '#EDE2CB';
   return '#B69A68';
+}
+
+function cleanTagline(description: string, fallback: string): string {
+  const trimmed = description.replace(/^Description\s+/i, '').trim();
+  if (!trimmed) return fallback;
+  const firstSentence = trimmed.split(/(?<=[.!?])\s+/)[0] || trimmed;
+  return firstSentence.slice(0, 140);
 }
 
 export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
@@ -66,16 +101,25 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
 
   const colorMap = new Map<string, ProductColor>();
   const sizeSet = new Set<ProductSize>();
+  const availableSizeSet = new Set<ProductSize>();
   const shopifyVariantIds: Record<string, string> = {};
 
+  const inferredColor = inferColorNameFromProduct(node);
+
   for (const v of variants) {
-    const sizeOpt = v.selectedOptions.find((o) => o.name.toLowerCase() === 'size')?.value.toUpperCase();
+    const sizeOpt = v.selectedOptions
+      .find((o) => o.name.toLowerCase() === 'size')
+      ?.value.toUpperCase();
     const colorOpt =
-      v.selectedOptions.find((o) => o.name.toLowerCase() === 'color' || o.name.toLowerCase() === 'colour')
-        ?.value || 'Default';
+      v.selectedOptions.find(
+        (o) => o.name.toLowerCase() === 'color' || o.name.toLowerCase() === 'colour'
+      )?.value || inferredColor;
 
     const size = STANDARD_SIZES.includes(sizeOpt as ProductSize) ? (sizeOpt as ProductSize) : 'M';
     sizeSet.add(size);
+    if (v.availableForSale) {
+      availableSizeSet.add(size);
+    }
 
     const code = colorCodeFromName(colorOpt);
     if (!colorMap.has(code)) {
@@ -86,27 +130,41 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
       });
     }
     shopifyVariantIds[`${code}-${size}`] = v.id;
+    shopifyVariantIds[size] = v.id;
   }
 
   const colors = Array.from(colorMap.values());
   const availableSizes = STANDARD_SIZES.filter((s) => sizeSet.has(s));
+  const unavailableSizes = availableSizes.filter((s) => !availableSizeSet.has(s));
+
+  const hasNewTag = node.tags.some((t) => t.toLowerCase() === 'new' || t.toLowerCase() === 'new arrival');
+  const hasBestsellerTag = node.tags.some((t) => t.toLowerCase() === 'bestseller');
 
   return {
     id: node.id,
     slug: node.handle,
     sku: firstSku,
     name: node.title,
-    tagline: node.description.slice(0, 140) || `${collection} Collection`,
+    tagline: cleanTagline(node.description, `${collection} Collection`),
     price: Math.round(firstPrice),
     priceConfirmed: true,
-    description: node.description,
-    artworkNotes: node.description,
+    description: node.description.replace(/^Description\s+/i, '').trim(),
+    artworkNotes: node.description.replace(/^Description\s+/i, '').trim(),
     fitNotes: '[confirm with brand]',
     collection,
     collectionTagline: collection,
-    colors: colors.length > 0 ? colors : [{ name: 'Default', hex: '#B69A68', code: 'DEF' }],
-    defaultColor: colors[0] || { name: 'Default', hex: '#B69A68', code: 'DEF' },
+    colors:
+      colors.length > 0
+        ? colors
+        : [{ name: inferredColor, hex: colorHexFromName(inferredColor), code: colorCodeFromName(inferredColor) }],
+    defaultColor:
+      colors[0] || {
+        name: inferredColor,
+        hex: colorHexFromName(inferredColor),
+        code: colorCodeFromName(inferredColor),
+      },
     availableSizes: availableSizes.length > 0 ? availableSizes : STANDARD_SIZES,
+    unavailableSizes,
     images: {
       front: frontImg,
       back: backImg,
@@ -120,8 +178,9 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
       origin: SPEC_PLACEHOLDERS.origin,
       careInstructions: SPEC_PLACEHOLDERS.careInstructions,
     },
-    isNewArrival: node.tags.some((t) => t.toLowerCase() === 'new'),
-    isBestseller: node.tags.some((t) => t.toLowerCase() === 'bestseller'),
+    // Default to true when Shopify products don't carry explicit new/bestseller tags yet
+    isNewArrival: hasNewTag || true,
+    isBestseller: hasBestsellerTag || collection === 'PREMIUM' || collection === 'VINTAGE',
     releaseTag: collection,
     shopifyVariantIds,
   };
@@ -130,16 +189,34 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
 export function mapShopifyCartToCartItems(cart: ShopifyCart): CartItem[] {
   return cart.lines.edges.map(({ node }) => {
     const sizeOpt =
-      node.merchandise.selectedOptions.find((o) => o.name.toLowerCase() === 'size')?.value.toUpperCase() ||
-      'L';
+      node.merchandise.selectedOptions
+        .find((o) => o.name.toLowerCase() === 'size')
+        ?.value.toUpperCase() || 'L';
+    const inferredColor = inferColorNameFromProduct({
+      id: node.merchandise.product.id,
+      handle: node.merchandise.product.handle,
+      title: node.merchandise.product.title,
+      description: '',
+      productType: node.merchandise.product.productType,
+      tags: node.merchandise.product.tags,
+      images: { edges: [] },
+      variants: { edges: [] },
+    });
     const colorOpt =
       node.merchandise.selectedOptions.find(
         (o) => o.name.toLowerCase() === 'color' || o.name.toLowerCase() === 'colour'
-      )?.value || 'Default';
+      )?.value || inferredColor;
     const size = STANDARD_SIZES.includes(sizeOpt as ProductSize) ? (sizeOpt as ProductSize) : 'L';
-    const collection = VALID_COLLECTIONS.find((c) =>
-      node.merchandise.product.productType.toUpperCase().includes(c)
-    ) || 'PREMIUM';
+    const collection = normalizeCollection({
+      id: node.merchandise.product.id,
+      handle: node.merchandise.product.handle,
+      title: node.merchandise.product.title,
+      description: '',
+      productType: node.merchandise.product.productType,
+      tags: node.merchandise.product.tags,
+      images: { edges: [] },
+      variants: { edges: [] },
+    });
 
     return {
       id: node.id,

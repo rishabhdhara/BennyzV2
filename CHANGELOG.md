@@ -53,6 +53,13 @@ All notable changes during the storefront redesign and Shopify-readiness upgrade
 - Verified `api/**/*.ts` under strict TypeScript (`tsc --noEmit` with temporary tsconfig).
 - Updated `SECURITY.md` with Phase 4–6 remediations and remaining risks.
 
+## Shopify Headless Connection Setup & Verification
+- Created local-only `.env.local` (git-ignored via `.gitignore` rule `*.local` / `.env.*`) with `VITE_COMMERCE_PROVIDER=local`, `VITE_SHOPIFY_STORE_DOMAIN`, `VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN`, and `VITE_SHOPIFY_API_VERSION`.
+- Updated `.env.example` and `SHOPIFY_SETUP.md` to use `VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN` placeholder.
+- Enhanced `src/services/shopify/client.ts` to prefer `VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN` (falling back to `VITE_SHOPIFY_STOREFRONT_TOKEN`), validate `YYYY-MM` API versions, and map HTTP 401/403, 404, and 429 errors without exposing tokens.
+- Added `testShopifyConnection()` in `src/services/shopify/queries.ts`, CLI check `scripts/test-shopify-connection.mjs` (`npm run test:shopify`), and unit tests in `tests/shopify-client.test.ts`.
+
+
 
 
 

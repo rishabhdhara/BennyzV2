@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useCommerce } from '../context/CommerceContext';
 import { formatPrice } from '../utils/formatters';
 import { ProductSize, STANDARD_SIZES } from '../types';
 import { ShoppingBag, ArrowRight, Check, Tag } from 'lucide-react';
@@ -25,6 +26,7 @@ export const Cart: React.FC = () => {
     checkoutUrl,
     cartError,
   } = useCart();
+  const { products, provider } = useCommerce();
 
   const navigate = useNavigate();
   const [promoInput, setPromoInput] = useState('');
@@ -157,7 +159,7 @@ export const Cart: React.FC = () => {
                             aria-label={`Change size for ${item.name}`}
                             className="bg-brand-bg border border-brand-gold/30 text-xs py-0.5 px-1.5 font-mono font-semibold text-brand-ivory rounded-sm"
                           >
-                            {STANDARD_SIZES.map((sz) => (
+                            {(products.find((p) => p.id === item.productId || p.slug === item.slug)?.availableSizes || STANDARD_SIZES).map((sz) => (
                               <option key={sz} value={sz}>{sz}</option>
                             ))}
                           </select>
@@ -221,45 +223,47 @@ export const Cart: React.FC = () => {
               Order Summary
             </h2>
 
-            <div className="space-y-2">
-              {discountCode ? (
-                <div className="flex items-center justify-between bg-brand-bg border border-brand-gold/35 px-3 py-2 text-xs rounded">
-                  <span className="flex items-center gap-1.5 font-medium text-brand-ivory">
-                    <Tag className="w-3.5 h-3.5 text-brand-gold" />
-                    <span>{discountCode} applied</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={removeDiscountCode}
-                    className="text-[11px] underline text-brand-muted hover:text-brand-gold"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleApplyPromo} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Promo code"
-                    aria-label="Promo code"
-                    className="flex-1 bg-brand-bg border border-brand-gold/30 rounded px-3 py-2 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 bg-brand-burgundy text-brand-ivory text-xs uppercase tracking-[0.14em] hover:bg-brand-gold hover:text-brand-bg transition-colors rounded"
-                  >
-                    Apply
-                  </button>
-                </form>
-              )}
-              {promoFeedback && (
-                <p className={`text-[10px] ${promoFeedback.success ? 'text-brand-gold' : 'text-rose-300'}`}>
-                  {promoFeedback.message}
-                </p>
-              )}
-            </div>
+            {provider !== 'shopify' && (
+              <div className="space-y-2">
+                {discountCode ? (
+                  <div className="flex items-center justify-between bg-brand-bg border border-brand-gold/35 px-3 py-2 text-xs rounded">
+                    <span className="flex items-center gap-1.5 font-medium text-brand-ivory">
+                      <Tag className="w-3.5 h-3.5 text-brand-gold" />
+                      <span>{discountCode} applied</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={removeDiscountCode}
+                      className="text-[11px] underline text-brand-muted hover:text-brand-gold"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleApplyPromo} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      placeholder="Promo code"
+                      aria-label="Promo code"
+                      className="flex-1 bg-brand-bg border border-brand-gold/30 rounded px-3 py-2 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 bg-brand-burgundy text-brand-ivory text-xs uppercase tracking-[0.14em] hover:bg-brand-gold hover:text-brand-bg transition-colors rounded"
+                    >
+                      Apply
+                    </button>
+                  </form>
+                )}
+                {promoFeedback && (
+                  <p className={`text-[10px] ${promoFeedback.success ? 'text-brand-gold' : 'text-rose-300'}`}>
+                    {promoFeedback.message}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="space-y-2.5 text-xs text-brand-muted">
               <div className="flex justify-between">

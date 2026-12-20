@@ -8,7 +8,8 @@
     "build": "npm run sync:pricing && tsc && vite build",
     "preview": "vite preview",
     "sync:pricing": "node scripts/sync-pricing.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:shopify": "node scripts/test-shopify-connection.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

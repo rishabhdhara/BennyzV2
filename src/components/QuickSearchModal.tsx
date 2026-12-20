@@ -96,7 +96,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({ isOpen, onCl
           <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-brand-gold">
             Collections:
           </span>
-          {['Premium', 'Soft', 'Vintage', 'Old School', 'Forest Green', 'Sky Blue', 'Black', 'Ivory'].map((chip) => (
+          {['Premium', 'Soft', 'Vintage', 'Old School', 'Bottle Green', 'Sky Blue', 'Cream', 'Black'].map((chip) => (
             <button
               key={chip}
               type="button"

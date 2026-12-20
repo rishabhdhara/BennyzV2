@@ -40,8 +40,8 @@ Set these variables in **Vercel → Project Settings → Environment Variables**
 |---|---|---|
 | `VITE_COMMERCE_PROVIDER` | Public (Client) | `local` (switch to `shopify` when ready) |
 | `VITE_SHOPIFY_STORE_DOMAIN` | Public (Client) | `your-store.myshopify.com` |
-| `VITE_SHOPIFY_STOREFRONT_TOKEN` | Public (Client) | Storefront public access token |
-| `VITE_SHOPIFY_API_VERSION` | Public (Client) | `2025-01` |
+| `VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN` | Public (Client) | Storefront API public access token |
+| `VITE_SHOPIFY_API_VERSION` | Public (Client) | `2026-10` |
 
 ## 5. Custom Checkout Domain & CSP (`vercel.json`)
 `vercel.json` already allows `https://cdn.shopify.com` in `img-src`, and `https://*.myshopify.com` in `connect-src` and `form-action`.  

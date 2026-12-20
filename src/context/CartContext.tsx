@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { CartItem, Product, ProductColor, ProductSize } from '../types';
 import { BRAND_CONFIG } from '../data/siteConfig';
+import { useCommerce } from './CommerceContext';
 import {
   addShopifyCartLines,
   createShopifyCart,
@@ -42,13 +43,16 @@ interface CartContextType {
   notificationMessage: string | null;
   dismissNotification: () => void;
   checkoutUrl: string | null;
+  shopifyCartId: string | null;
   cartLoading: boolean;
   cartError: string | null;
+  refreshShopifyCart: () => Promise<string | null>;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { products } = useCommerce();
   const shopifyCfg = getShopifyPublicConfig();
   const isShopifyActive = shopifyCfg.provider === 'shopify' && shopifyCfg.isConfigured;
 
@@ -71,6 +75,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [shopifySubtotal, setShopifySubtotal] = useState<number | null>(null);
+  const [shopifyTotal, setShopifyTotal] = useState<number | null>(null);
   const [cartLoading, setCartLoading] = useState<boolean>(false);
   const [cartError, setCartError] = useState<string | null>(null);
 
@@ -80,25 +86,56 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [notificationMessage, setNotificationMessage] = useState<string | null>(null);
   const [lastAddedItem, setLastAddedItem] = useState<CartItem | null>(null);
 
+  // Serialize Shopify cart mutations to prevent duplicate carts/lines on rapid clicks
+  const mutationQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+
+  const applyRemoteCart = (remote: Awaited<ReturnType<typeof createShopifyCart>>) => {
+    setShopifyCartId(remote.id);
+    try {
+      localStorage.setItem(SHOPIFY_CART_ID_KEY, remote.id);
+    } catch {
+      // ignore storage errors
+    }
+    setCart(mapShopifyCartToCartItems(remote));
+    setCheckoutUrl(remote.checkoutUrl);
+    setShopifySubtotal(Math.round(Number(remote.cost?.subtotalAmount?.amount || 0)));
+    setShopifyTotal(Math.round(Number(remote.cost?.totalAmount?.amount || 0)));
+  };
+
+  const enqueueShopifyMutation = <T,>(fn: () => Promise<T>): Promise<T> => {
+    const run = mutationQueueRef.current.then(fn, fn);
+    mutationQueueRef.current = run.catch(() => undefined);
+    return run;
+  };
+
+  const refreshShopifyCart = async (): Promise<string | null> => {
+    if (!isShopifyActive || !shopifyCartId) return null;
+    setCartLoading(true);
+    setCartError(null);
+    try {
+      const remote = await getShopifyCart(shopifyCartId);
+      if (remote) {
+        applyRemoteCart(remote);
+        return remote.checkoutUrl;
+      }
+      localStorage.removeItem(SHOPIFY_CART_ID_KEY);
+      setShopifyCartId(null);
+      setCart([]);
+      setCheckoutUrl(null);
+      return null;
+    } catch (err) {
+      setCartError(err instanceof Error ? err.message : 'Unable to load Shopify cart.');
+      return null;
+    } finally {
+      setCartLoading(false);
+    }
+  };
+
   // Hydrate Shopify cart on mount when Shopify provider is enabled & configured
   useEffect(() => {
     if (!isShopifyActive || !shopifyCartId) return;
-    setCartLoading(true);
-    getShopifyCart(shopifyCartId)
-      .then((remote) => {
-        if (remote) {
-          setCart(mapShopifyCartToCartItems(remote));
-          setCheckoutUrl(remote.checkoutUrl);
-        } else {
-          localStorage.removeItem(SHOPIFY_CART_ID_KEY);
-          setShopifyCartId(null);
-        }
-      })
-      .catch((err) => {
-        setCartError(err instanceof Error ? err.message : 'Unable to load Shopify cart.');
-      })
-      .finally(() => setCartLoading(false));
-  }, [isShopifyActive, shopifyCartId]);
+    refreshShopifyCart();
+  }, [isShopifyActive]);
 
   useEffect(() => {
     if (isShopifyActive) return;
@@ -128,31 +165,31 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Please select a size before adding to bag.' };
     }
 
+    if (product.unavailableSizes?.includes(size)) {
+      return { success: false, message: `Size ${size} is currently unavailable.` };
+    }
+
     const safeQty = Math.max(1, Math.min(MAX_QTY_PER_LINE, Math.floor(quantity)));
-    const variantId = product.shopifyVariantIds?.[`${color.code}-${size}`];
+    const variantId =
+      product.shopifyVariantIds?.[`${color.code}-${size}`] ||
+      product.shopifyVariantIds?.[size];
 
     if (isShopifyActive) {
       if (!variantId) {
-        const msg = 'Selected variant is unavailable in Shopify.';
+        const msg = 'Selected size is unavailable in Shopify.';
         setCartError(msg);
         return { success: false, message: msg };
       }
       setCartLoading(true);
       setCartError(null);
-      const op = shopifyCartId
-        ? addShopifyCartLines(shopifyCartId, [{ merchandiseId: variantId, quantity: safeQty }])
-        : createShopifyCart([{ merchandiseId: variantId, quantity: safeQty }]);
 
-      op.then((remote) => {
-        setShopifyCartId(remote.id);
-        try {
-          localStorage.setItem(SHOPIFY_CART_ID_KEY, remote.id);
-        } catch {
-          // ignore
-        }
-        setCart(mapShopifyCartToCartItems(remote));
-        setCheckoutUrl(remote.checkoutUrl);
-        triggerNotification(`Added ${product.name} (${color.name}, ${size}) to bag.`);
+      enqueueShopifyMutation(async () => {
+        const currentId = localStorage.getItem(SHOPIFY_CART_ID_KEY) || shopifyCartId;
+        const remote = currentId
+          ? await addShopifyCartLines(currentId, [{ merchandiseId: variantId, quantity: safeQty }])
+          : await createShopifyCart([{ merchandiseId: variantId, quantity: safeQty }]);
+        applyRemoteCart(remote);
+        triggerNotification(`Added ${product.name} (${size}) to bag.`);
         setIsCartDrawerOpen(true);
       })
         .catch((err) => {
@@ -210,12 +247,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isShopifyActive && shopifyCartId) {
       setCartLoading(true);
       setCartError(null);
-      removeShopifyCartLines(shopifyCartId, [itemId])
-        .then((remote) => {
-          setCart(mapShopifyCartToCartItems(remote));
-          setCheckoutUrl(remote.checkoutUrl);
-          triggerNotification('Removed item from bag.');
-        })
+      enqueueShopifyMutation(async () => {
+        const remote = await removeShopifyCartLines(shopifyCartId, [itemId]);
+        applyRemoteCart(remote);
+        triggerNotification('Removed item from bag.');
+      })
         .catch((err) => {
           setCartError(err instanceof Error ? err.message : 'Unable to remove item.');
         })
@@ -238,11 +274,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isShopifyActive && shopifyCartId) {
       setCartLoading(true);
       setCartError(null);
-      updateShopifyCartLines(shopifyCartId, [{ id: itemId, quantity: clampedQty }])
-        .then((remote) => {
-          setCart(mapShopifyCartToCartItems(remote));
-          setCheckoutUrl(remote.checkoutUrl);
-        })
+      enqueueShopifyMutation(async () => {
+        const remote = await updateShopifyCartLines(shopifyCartId, [{ id: itemId, quantity: clampedQty }]);
+        applyRemoteCart(remote);
+      })
         .catch((err) => {
           setCartError(err instanceof Error ? err.message : 'Unable to update quantity.');
         })
@@ -264,6 +299,33 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateItemVariant = (itemId: string, newSize: ProductSize, newColor: ProductColor) => {
+    if (isShopifyActive && shopifyCartId) {
+      const target = cart.find((it) => it.id === itemId);
+      const matchedProduct = products.find((p) => p.id === target?.productId || p.slug === target?.slug);
+      const newVariantId =
+        matchedProduct?.shopifyVariantIds?.[`${newColor.code}-${newSize}`] ||
+        matchedProduct?.shopifyVariantIds?.[newSize];
+
+      if (!target || !newVariantId) {
+        setCartError(`Size ${newSize} is not available for this item.`);
+        return;
+      }
+
+      setCartLoading(true);
+      setCartError(null);
+      enqueueShopifyMutation(async () => {
+        const remote = await updateShopifyCartLines(shopifyCartId, [
+          { id: itemId, quantity: target.quantity, merchandiseId: newVariantId },
+        ]);
+        applyRemoteCart(remote);
+      })
+        .catch((err) => {
+          setCartError(err instanceof Error ? err.message : 'Unable to update variant.');
+        })
+        .finally(() => setCartLoading(false));
+      return;
+    }
+
     setCart((prev) => {
       const itemToUpdate = prev.find((it) => it.id === itemId);
       if (!itemToUpdate) return prev;
@@ -296,6 +358,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setDiscountCode('');
     setDiscountPercent(0);
     setCheckoutUrl(null);
+    setShopifySubtotal(null);
+    setShopifyTotal(null);
     if (isShopifyActive) {
       setShopifyCartId(null);
       try {
@@ -321,14 +385,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setDiscountPercent(0);
   };
 
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discount = Math.round((subtotal * discountPercent) / 100);
+  const computedSubtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = isShopifyActive && shopifySubtotal !== null ? shopifySubtotal : computedSubtotal;
+  const discount = isShopifyActive ? 0 : Math.round((subtotal * discountPercent) / 100);
   const afterDiscount = subtotal - discount;
   const shippingFee =
     subtotal === 0 || afterDiscount >= BRAND_CONFIG.freeShippingThreshold
       ? 0
       : BRAND_CONFIG.standardShippingFee;
-  const total = Math.max(0, afterDiscount + shippingFee);
+  const total =
+    isShopifyActive && shopifyTotal !== null
+      ? shopifyTotal
+      : Math.max(0, afterDiscount + shippingFee);
   const totalItemsCount = cart.reduce((count, item) => count + item.quantity, 0);
 
   return (
@@ -355,8 +423,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         notificationMessage,
         dismissNotification,
         checkoutUrl,
+        shopifyCartId,
         cartLoading,
         cartError,
+        refreshShopifyCart,
       }}
     >
       {children}
