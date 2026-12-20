@@ -46,7 +46,7 @@ export const BRAND_CONFIG = {
   establishedYear: 2025,
   city: 'Mumbai, India',
   shippingLabel: 'Shipping across India',
-  supportEmail: 'hello@bennyz.in', // [confirm with brand]
+  supportEmail: 'bennyzclothing@gmail.com',
   supportHours: 'Monday – Saturday, 10:00 AM – 6:30 PM IST', // [confirm with brand]
   currencySymbol: '₹',
   freeShippingThreshold: 1999,

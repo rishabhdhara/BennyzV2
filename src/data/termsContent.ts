@@ -22,7 +22,7 @@ export const TERMS_META = {
   registrationNumber: '[confirm with brand]',
   gstin: '[confirm with brand]',
   businessAddress: 'Mumbai, India [confirm full registered address with brand]',
-  supportEmail: 'hello@bennyz.in [confirm with brand]',
+  supportEmail: 'bennyzclothing@gmail.com',
   supportPhone: '[confirm with brand]',
   supportHours: 'Monday – Saturday, 10:00 AM – 6:30 PM IST [confirm with brand]',
   jurisdiction: 'Mumbai, Maharashtra, India',
