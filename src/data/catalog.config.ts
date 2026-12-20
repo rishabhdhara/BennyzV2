@@ -54,8 +54,8 @@ export const CATALOG_CONFIG: CatalogItemConfig[] = [
     colourName: 'Forest Green',
     colourHex: '#0F2A1D',
     colourCode: 'FGR',
-    priceInr: 1799,
-    priceConfirmed: true, // Confirmed in design-system-reference.webp (Premium Oversized Tee ₹1,799)
+    priceInr: 999,
+    priceConfirmed: true, // Synced with Shopify live Storefront price (S–L ₹999, XL ₹1,049)
     tagline: 'Timeless elegance in every detail — antique clock & botanical back print.',
     description:
       'Deep forest green tee featuring the NN floral chest crest on the front and the signature antique Roman-numeral clock framed by peonies on the back, finished with the "TIME MOVES, STYLE STAYS." motto.',
@@ -117,8 +117,8 @@ export const CATALOG_CONFIG: CatalogItemConfig[] = [
     colourName: 'Sky Blue',
     colourHex: '#84B7D7',
     colourCode: 'SKY',
-    priceInr: 1799, // TODO confirm price
-    priceConfirmed: false,
+    priceInr: 899,
+    priceConfirmed: true, // Synced with Shopify live Storefront price (S–L ₹899, XL ₹949)
     tagline: 'Dream bigger, wear better — botanical arch & script back artwork.',
     description:
       'Sky blue tee pairing floral serif BENNYZ lettering across the chest with a sunlit rose-covered stone archway and "WEAR THE VIBES" script wordmark across the back.',
@@ -158,8 +158,8 @@ export const CATALOG_CONFIG: CatalogItemConfig[] = [
     colourName: 'Black',
     colourHex: '#151515',
     colourCode: 'BLK',
-    priceInr: 1799, // TODO confirm price
-    priceConfirmed: false,
+    priceInr: 999,
+    priceConfirmed: true, // Synced with Shopify live Storefront price (S–L ₹999, XL ₹1,049)
     tagline: 'Old vibes, forever cool — classic cinema & Bombay nostalgia.',
     description:
       'Washed black tee celebrating vintage Indian cinema with distressed retro script Bennyz lettering at the chest and a full-back classic film poster composition with Devanagari "हर शहर एक कहानी" typography.',
@@ -217,8 +217,8 @@ export const CATALOG_CONFIG: CatalogItemConfig[] = [
     colourName: 'Ivory',
     colourHex: '#EDE2CB',
     colourCode: 'IVR',
-    priceInr: 1799, // TODO confirm price
-    priceConfirmed: false,
+    priceInr: 899,
+    priceConfirmed: true, // Synced with Shopify live Storefront price (S–L ₹899, XL ₹949)
     tagline: 'Classic varsity spirit — bold crimson Sunday print on warm ivory.',
     description:
       'Warm ivory tee featuring bold crimson stacked "Sunday" chest typography anchored by the Bennyz® mark and a clean, unprinted back.',

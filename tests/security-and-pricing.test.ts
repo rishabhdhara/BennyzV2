@@ -32,21 +32,21 @@ describe('calculateServerOrderTotals', () => {
     const res = calculateServerOrderTotals([
       { productId: 'time-moves-forest', size: 'L', colorCode: 'FGR', quantity: 1 },
     ]);
-    expect(res.subtotal).toBe(1799);
+    expect(res.subtotal).toBe(999);
     expect(res.discount).toBe(0);
     expect(res.shippingFee).toBe(99); // < 1999
-    expect(res.total).toBe(1898);
-    expect(res.amountInPaise).toBe(189800);
+    expect(res.total).toBe(1098);
+    expect(res.amountInPaise).toBe(109800);
     expect(res.taxableAmount + res.taxAmount).toBeCloseTo(res.total, 2);
   });
 
   it('unlocks free shipping when after-discount total >= 1999', () => {
     const res = calculateServerOrderTotals([
-      { productId: 'time-moves-forest', size: 'M', colorCode: 'FGR', quantity: 2 },
+      { productId: 'time-moves-forest', size: 'M', colorCode: 'FGR', quantity: 3 },
     ]);
-    expect(res.subtotal).toBe(3598);
+    expect(res.subtotal).toBe(2997);
     expect(res.shippingFee).toBe(0);
-    expect(res.total).toBe(3598);
+    expect(res.total).toBe(2997);
   });
 
   it('applies valid promo codes and ignores unknown ones', () => {
@@ -54,9 +54,9 @@ describe('calculateServerOrderTotals', () => {
       [{ productId: 'bollywood-black', size: 'XL', quantity: 1 }],
       'everyday10'
     );
-    expect(withPromo.discount).toBe(180); // 10% of 1799 rounded
+    expect(withPromo.discount).toBe(100); // 10% of 999 rounded
     expect(withPromo.shippingFee).toBe(99);
-    expect(withPromo.total).toBe(1799 - 180 + 99);
+    expect(withPromo.total).toBe(999 - 100 + 99);
 
     const badPromo = calculateServerOrderTotals(
       [{ productId: 'bollywood-black', size: 'XL', quantity: 1 }],

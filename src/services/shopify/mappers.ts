@@ -113,6 +113,7 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
   const sizeSet = new Set<ProductSize>();
   const availableSizeSet = new Set<ProductSize>();
   const shopifyVariantIds: Record<string, string> = {};
+  const shopifyVariantPrices: Record<string, number> = {};
 
   const inferredColor = inferColorNameFromProduct(node);
 
@@ -139,8 +140,11 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
         code,
       });
     }
+    const variantPrice = Math.round(Number(v.price.amount || firstPrice || 0));
     shopifyVariantIds[`${code}-${size}`] = v.id;
     shopifyVariantIds[size] = v.id;
+    shopifyVariantPrices[`${code}-${size}`] = variantPrice;
+    shopifyVariantPrices[size] = variantPrice;
   }
 
   const colors = Array.from(colorMap.values());
@@ -193,6 +197,7 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
     isBestseller: hasBestsellerTag || collection === 'PREMIUM' || collection === 'VINTAGE',
     releaseTag: collection,
     shopifyVariantIds,
+    shopifyVariantPrices,
   };
 }
 

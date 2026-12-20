@@ -132,7 +132,7 @@ describe('Shopify Storefront client & connection test', () => {
               title: 'S',
               sku: 'BNZ-BLM-SB-S',
               availableForSale: true,
-              price: { amount: '1799.0', currencyCode: 'INR' },
+              price: { amount: '899.0', currencyCode: 'INR' },
               selectedOptions: [{ name: 'Size', value: 'S' }],
             },
           },
@@ -142,7 +142,7 @@ describe('Shopify Storefront client & connection test', () => {
               title: 'XL',
               sku: 'BNZ-BLM-SB-XL',
               availableForSale: false,
-              price: { amount: '1799.0', currencyCode: 'INR' },
+              price: { amount: '949.0', currencyCode: 'INR' },
               selectedOptions: [{ name: 'Size', value: 'XL' }],
             },
           },
@@ -154,7 +154,9 @@ describe('Shopify Storefront client & connection test', () => {
     expect(mapped.defaultColor.name).toBe('Sky Blue');
     expect(mapped.availableSizes).toEqual(['S', 'XL']);
     expect(mapped.unavailableSizes).toEqual(['XL']);
-    expect(mapped.price).toBe(1799);
+    expect(mapped.price).toBe(899);
+    expect(mapped.shopifyVariantPrices?.['S']).toBe(899);
+    expect(mapped.shopifyVariantPrices?.['XL']).toBe(949);
     expect(mapped.shopifyVariantIds?.['S']).toBe('gid://shopify/ProductVariant/1');
   });
 

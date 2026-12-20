@@ -58,6 +58,8 @@ export interface Product {
   releaseTag: string;
   /** Optional Shopify Variant GIDs keyed by `${colorCode}-${size}` or `${size}` when Shopify is active */
   shopifyVariantIds?: Record<string, string>;
+  /** Optional Shopify Variant prices (INR) keyed by `${colorCode}-${size}` or `${size}` */
+  shopifyVariantPrices?: Record<string, number>;
 }
 
 export interface CartItem {

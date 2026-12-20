@@ -102,6 +102,11 @@ export const ProductDetails: React.FC = () => {
 
   const activeColor = selectedColor || product.defaultColor;
   const activeImage = imagesList[activeIndex] || imagesList[0];
+  const activePrice =
+    (selectedSize &&
+      (product.shopifyVariantPrices?.[`${activeColor.code}-${selectedSize}`] ??
+        product.shopifyVariantPrices?.[selectedSize])) ??
+    product.price;
 
   const handlePrevImage = () => {
     setActiveIndex((prev) => (prev - 1 + imagesList.length) % imagesList.length);
@@ -321,7 +326,7 @@ export const ProductDetails: React.FC = () => {
             </p>
             <div className="flex items-baseline gap-3 pt-2">
               <span className="text-2xl font-semibold text-brand-gold">
-                {formatPrice(product.price)}
+                {formatPrice(activePrice)}
               </span>
               <span className="text-[11px] text-brand-muted">
                 Inclusive of taxes
