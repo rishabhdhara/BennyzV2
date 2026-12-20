@@ -27,6 +27,7 @@ const Cart = lazy(() => import('./pages/Cart').then((m) => ({ default: m.Cart })
 const Checkout = lazy(() => import('./pages/Checkout').then((m) => ({ default: m.Checkout })));
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
 const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })));
+const AuthCallback = lazy(() => import('./pages/AuthCallback').then((m) => ({ default: m.AuthCallback })));
 const Account = lazy(() => import('./pages/Account').then((m) => ({ default: m.Account })));
 const TrackOrder = lazy(() => import('./pages/TrackOrder').then((m) => ({ default: m.TrackOrder })));
 const Invoice = lazy(() => import('./pages/Invoice').then((m) => ({ default: m.Invoice })));
@@ -71,6 +72,7 @@ export const App: React.FC = () => {
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
+                  <Route path="/auth/callback" element={<AuthCallback />} />
                   <Route path="/account" element={<Account />} />
                   <Route path="/track-order" element={<TrackOrder />} />
                   <Route path="/invoice/:orderNumber" element={<Invoice />} />

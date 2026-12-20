@@ -8,11 +8,11 @@ export const SupabaseConfigNotice: React.FC<{ actionLabel?: string }> = ({
     <Info className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
     <div className="space-y-1 text-brand-muted leading-relaxed">
       <p className="font-mono uppercase tracking-[0.14em] text-[10px] font-semibold text-brand-ivory">
-        Supabase Not Configured
+        Customer Login Not Connected Yet
       </p>
       <p>
-        Configure <code className="font-mono text-brand-gold">VITE_SUPABASE_URL</code> and{' '}
-        <code className="font-mono text-brand-gold">VITE_SUPABASE_ANON_KEY</code> in your environment to enable {actionLabel}.
+        Add <code className="font-mono text-brand-gold">VITE_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID</code>{' '}
+        (from Shopify Headless → Customer Account API) to enable Shopify + Google {actionLabel}.
       </p>
     </div>
   </div>

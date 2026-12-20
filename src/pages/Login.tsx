@@ -7,7 +7,7 @@ import { GoogleAuthButton, SupabaseConfigNotice } from '../components/AuthShared
 import { Seo } from '../components/Seo';
 
 export const Login: React.FC = () => {
-  const { user, isSupabaseConfigured, signIn, signInWithGoogle, sendPasswordReset } = useAuth();
+  const { user, authProvider, isAuthConfigured, signIn, signInWithGoogle, sendPasswordReset } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/account';
@@ -90,7 +90,7 @@ export const Login: React.FC = () => {
         </p>
       </div>
 
-      {!isSupabaseConfigured && <SupabaseConfigNotice actionLabel="live sign-in" />}
+      {!isAuthConfigured && <SupabaseConfigNotice actionLabel="live sign-in" />}
 
       {error && (
         <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-lg p-3.5 flex items-start gap-2.5 text-xs text-brand-ivory">
@@ -107,105 +107,128 @@ export const Login: React.FC = () => {
       )}
 
       <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-5">
-        {mode === 'login' ? (
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3.5 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
-              />
-            </div>
+        {authProvider === 'shopify' ? (
+          <div className="space-y-4">
+            <GoogleAuthButton onClick={handleGoogleSignIn} />
 
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('reset');
-                    setError(null);
-                    setInfoMessage(null);
-                  }}
-                  className="text-[11px] text-brand-gold hover:underline"
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3.5 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting || !isSupabaseConfigured}
-              className="w-full bennyz-btn-primary py-3.5 disabled:opacity-50"
-            >
-              <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleResetSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3.5 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting || !isSupabaseConfigured}
-              className="w-full bennyz-btn-primary py-3.5 disabled:opacity-50"
-            >
-              {submitting ? 'Sending Link...' : 'Send Reset Link'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError(null);
-                setInfoMessage(null);
-              }}
-              className="w-full text-xs text-brand-muted hover:text-brand-gold underline"
-            >
-              Back to Sign In
-            </button>
-          </form>
-        )}
-
-        {mode === 'login' && (
-          <>
             <div className="relative flex items-center py-1">
               <div className="flex-grow border-t border-brand-border" />
               <span className="px-3 text-[10px] font-mono uppercase text-brand-muted">or</span>
               <div className="flex-grow border-t border-brand-border" />
             </div>
 
-            <GoogleAuthButton disabled={!isSupabaseConfigured} onClick={handleGoogleSignIn} />
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              className="w-full bennyz-btn-primary py-3.5"
+            >
+              <span>Sign In with Email Code (Shopify)</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <>
+            {mode === 'login' ? (
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3.5 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('reset');
+                        setError(null);
+                        setInfoMessage(null);
+                      }}
+                      className="text-[11px] text-brand-gold hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3.5 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting || !isAuthConfigured}
+                  className="w-full bennyz-btn-primary py-3.5 disabled:opacity-50"
+                >
+                  <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleResetSubmit} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.14em] text-brand-muted block">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3.5 py-2.5 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting || !isAuthConfigured}
+                  className="w-full bennyz-btn-primary py-3.5 disabled:opacity-50"
+                >
+                  {submitting ? 'Sending Link...' : 'Send Reset Link'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError(null);
+                    setInfoMessage(null);
+                  }}
+                  className="w-full text-xs text-brand-muted hover:text-brand-gold underline"
+                >
+                  Back to Sign In
+                </button>
+              </form>
+            )}
+
+            {mode === 'login' && (
+              <>
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-brand-border" />
+                  <span className="px-3 text-[10px] font-mono uppercase text-brand-muted">or</span>
+                  <div className="flex-grow border-t border-brand-border" />
+                </div>
+
+                <GoogleAuthButton disabled={!isAuthConfigured} onClick={handleGoogleSignIn} />
+              </>
+            )}
           </>
         )}
       </div>

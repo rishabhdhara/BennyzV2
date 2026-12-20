@@ -7,7 +7,7 @@ import { GoogleAuthButton, SupabaseConfigNotice } from '../components/AuthShared
 import { Seo } from '../components/Seo';
 
 export const Register: React.FC = () => {
-  const { user, isSupabaseConfigured, signUp, signInWithGoogle } = useAuth();
+  const { user, authProvider, isAuthConfigured, signUp, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/account';
@@ -91,7 +91,7 @@ export const Register: React.FC = () => {
         </p>
       </div>
 
-      {!isSupabaseConfigured && <SupabaseConfigNotice actionLabel="account registration" />}
+      {!isAuthConfigured && <SupabaseConfigNotice actionLabel="account registration" />}
 
       {error && (
         <div className="bg-brand-burgundy/45 border border-brand-burgundy rounded-lg p-3.5 flex items-start gap-2.5 text-xs text-brand-ivory">
@@ -111,6 +111,23 @@ export const Register: React.FC = () => {
             <span>Go to Sign In</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
+        </div>
+      ) : authProvider === 'shopify' ? (
+        <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-4">
+          <GoogleAuthButton onClick={handleGoogleSignUp} />
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-brand-border" />
+            <span className="px-3 text-[10px] font-mono uppercase text-brand-muted">or</span>
+            <div className="flex-grow border-t border-brand-border" />
+          </div>
+          <button
+            type="button"
+            onClick={handleGoogleSignUp}
+            className="w-full bennyz-btn-primary py-3.5"
+          >
+            <span>Continue with Email Code (Shopify)</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       ) : (
         <div className="bg-brand-card border border-brand-gold/30 rounded-xl p-6 sm:p-8 space-y-5">
@@ -194,7 +211,7 @@ export const Register: React.FC = () => {
 
             <button
               type="submit"
-              disabled={submitting || !isSupabaseConfigured}
+              disabled={submitting || !isAuthConfigured}
               className="w-full bennyz-btn-primary py-3.5 disabled:opacity-50"
             >
               <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
@@ -208,7 +225,7 @@ export const Register: React.FC = () => {
             <div className="flex-grow border-t border-brand-border" />
           </div>
 
-          <GoogleAuthButton disabled={!isSupabaseConfigured} onClick={handleGoogleSignUp} />
+          <GoogleAuthButton disabled={!isAuthConfigured} onClick={handleGoogleSignUp} />
         </div>
       )}
 

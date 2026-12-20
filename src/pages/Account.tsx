@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { LogOut, Package, User as UserIcon, CheckCircle2, ArrowRight, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import { fetchShopifyCustomerOrders } from '../services/shopify/customerAuth';
 import { formatPrice } from '../utils/formatters';
 import { Seo } from '../components/Seo';
 
@@ -28,7 +29,7 @@ interface OrderRecord {
 }
 
 export const Account: React.FC = () => {
-  const { user, profile, loading, isSupabaseConfigured, signOut, updateProfile } = useAuth();
+  const { user, profile, loading, authProvider, isAuthConfigured, signOut, updateProfile } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
@@ -83,7 +84,41 @@ export const Account: React.FC = () => {
   }, [profile, user]);
 
   useEffect(() => {
-    if (!supabase || !user) return;
+    if (!user) return;
+
+    if (authProvider === 'shopify') {
+      setOrdersLoading(true);
+      fetchShopifyCustomerOrders()
+        .then((shopifyOrders) => {
+          setOrders(
+            shopifyOrders.map((o) => ({
+              id: o.id,
+              order_number: o.orderNumber,
+              payment_method: 'SHOPIFY',
+              payment_status: o.financialStatus,
+              order_status: o.fulfillmentStatus,
+              total: o.total,
+              created_at: o.processedAt,
+              order_items: o.items.map((item) => ({
+                id: item.id,
+                product_name: item.title,
+                fit: '',
+                color_name: '',
+                size: item.variantTitle || 'Standard',
+                quantity: item.quantity,
+                line_total: item.lineTotal,
+              })),
+            }))
+          );
+        })
+        .catch(() => {
+          setOrders([]);
+        })
+        .finally(() => setOrdersLoading(false));
+      return;
+    }
+
+    if (!supabase) return;
     setOrdersLoading(true);
     supabase
       .from('orders')
@@ -98,7 +133,7 @@ export const Account: React.FC = () => {
         }
         setOrdersLoading(false);
       });
-  }, [user]);
+  }, [user, authProvider]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,7 +160,7 @@ export const Account: React.FC = () => {
     navigate('/', { replace: true });
   };
 
-  if (!isSupabaseConfigured || loading || !user) {
+  if (!isAuthConfigured || loading || !user) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-20 text-center text-xs text-brand-muted">
         {loading ? 'Loading account...' : 'Redirecting to sign in...'}
@@ -335,19 +370,23 @@ export const Account: React.FC = () => {
                       Order Total: <span className="text-brand-gold">{formatPrice(order.total)}</span>
                     </span>
                     <div className="flex items-center gap-3">
-                      <Link
-                        to={`/track-order?order=${encodeURIComponent(order.order_number)}`}
-                        className="text-[11px] uppercase tracking-[0.12em] text-brand-ivory underline hover:text-brand-gold"
-                      >
-                        Track Order
-                      </Link>
-                      <Link
-                        to={`/invoice/${encodeURIComponent(order.order_number)}`}
-                        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-brand-gold underline hover:text-brand-ivory"
-                      >
-                        <FileText className="w-3 h-3" />
-                        <span>Invoice</span>
-                      </Link>
+                      {authProvider !== 'shopify' && (
+                        <>
+                          <Link
+                            to={`/track-order?order=${encodeURIComponent(order.order_number)}`}
+                            className="text-[11px] uppercase tracking-[0.12em] text-brand-ivory underline hover:text-brand-gold"
+                          >
+                            Track Order
+                          </Link>
+                          <Link
+                            to={`/invoice/${encodeURIComponent(order.order_number)}`}
+                            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-brand-gold underline hover:text-brand-ivory"
+                          >
+                            <FileText className="w-3 h-3" />
+                            <span>Invoice</span>
+                          </Link>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
