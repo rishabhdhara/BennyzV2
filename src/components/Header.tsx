@@ -44,6 +44,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
     { label: 'Home', path: '/' },
     { label: 'Shop', path: '/shop' },
     { label: 'Collections', path: '/collections' },
+    { label: 'Game', path: '/game' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },
   ];

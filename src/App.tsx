@@ -16,6 +16,7 @@ const Shop = lazy(() => import('./pages/Shop').then((m) => ({ default: m.Shop })
 const Collections = lazy(() => import('./pages/Collections').then((m) => ({ default: m.Collections })));
 const ProductDetails = lazy(() => import('./pages/ProductDetails').then((m) => ({ default: m.ProductDetails })));
 const Lookbook = lazy(() => import('./pages/Lookbook').then((m) => ({ default: m.Lookbook })));
+const Game = lazy(() => import('./pages/Game').then((m) => ({ default: m.Game })));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
 const Faq = lazy(() => import('./pages/Faq').then((m) => ({ default: m.Faq })));
@@ -60,6 +61,7 @@ export const App: React.FC = () => {
                   <Route path="/collections" element={<Collections />} />
                   <Route path="/product/:slug" element={<ProductDetails />} />
                   <Route path="/lookbook" element={<Lookbook />} />
+                  <Route path="/game" element={<Game />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/story" element={<About />} />
                   <Route path="/contact" element={<Contact />} />

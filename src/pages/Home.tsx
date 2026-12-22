@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { COLLECTION_CARDS, LOOKBOOK_LOOKS, resolveCollectionCards } from '../data/products';
+import { ArrowRight, CheckCircle2, AlertCircle, Gamepad2 } from 'lucide-react';
+import { COLLECTION_CARDS, LOOKBOOK_LOOKS, resolveCollectionCards, resolveLookbookLooks } from '../data/products';
 import { useCommerce } from '../context/CommerceContext';
 import { ProductCard } from '../components/ProductCard';
 import { BRAND_CONFIG } from '../data/siteConfig';
@@ -14,6 +14,7 @@ export const Home: React.FC = () => {
   const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 4);
   const bestsellers = products.filter((p) => p.isBestseller).slice(0, 4);
   const displayCollections = resolveCollectionCards(COLLECTION_CARDS, products, provider);
+  const displayLooks = resolveLookbookLooks(LOOKBOOK_LOOKS, products, provider);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -327,7 +328,7 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {LOOKBOOK_LOOKS.map((look) => (
+            {displayLooks.map((look) => (
               <Link
                 key={look.id}
                 to="/lookbook"
@@ -358,7 +359,50 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. NEWSLETTER */}
+      {/* 7. BENNYZ GAME SECTION */}
+      <section className="bg-brand-bg border-b border-brand-gold/25 py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ArchCard className="relative overflow-hidden p-7 sm:p-10 lg:p-12">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -bottom-16 w-[280px] h-[280px] text-brand-gold opacity-20"
+            >
+              <BotanicalClockFiligree className="w-full h-full" />
+            </div>
+
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8 space-y-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-gold">
+                    04 / BENNYZ Game
+                  </span>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border border-brand-gold/35 bg-brand-bg text-brand-gold">
+                    Coming Soon
+                  </span>
+                </div>
+
+                <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brand-ivory">
+                  Play to Unlock BENNYZ Drops.
+                </h2>
+
+                <p className="text-xs sm:text-sm text-brand-muted max-w-xl leading-relaxed">
+                  Our interactive BENNYZ game experience is in development and will live right here on the storefront — compete for verified rewards and special drop access.
+                </p>
+              </div>
+
+              <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
+                <Link to="/game" className="bennyz-btn-outline">
+                  <Gamepad2 className="w-4 h-4" />
+                  <span>Enter Game Hub</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </ArchCard>
+        </div>
+      </section>
+
+      {/* 8. NEWSLETTER */}
       <section className="bg-brand-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
