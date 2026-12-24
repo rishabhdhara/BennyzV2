@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Gamepad2, Lock, Sparkles, Trophy, User } from 'lucide-react';
+import { ArrowRight, Gamepad2, Maximize2, Minimize2, RotateCcw, Sparkles, Trophy, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ArchCard, BotanicalClockFiligree, FourPointStar, OrnateDivider } from '../components/BrandOrnaments';
 import { Seo } from '../components/Seo';
@@ -11,14 +11,14 @@ const GAME_PILLARS = [
     title: 'Browser-Native Arena',
     icon: Gamepad2,
     description:
-      'Step directly into the BENNYZ interactive experience inside this dedicated stage — no extra downloads required once the build drops.',
+      'Step directly into the BENNYZ interactive runner inside this dedicated stage — no extra downloads required.',
   },
   {
     step: '02 / Compete',
     title: 'Verified Runs & Board',
     icon: Trophy,
     description:
-      'Scores and milestones will be validated server-side against your signed-in BENNYZ account before unlocking any rewards.',
+      'Scores and milestones are validated server-side against your BENNYZ Runner account before unlocking rewards.',
   },
   {
     step: '03 / Unlock',
@@ -33,12 +33,33 @@ export const Game: React.FC = () => {
   const { user, profile } = useAuth();
   const displayName =
     profile?.full_name || (user?.user_metadata?.full_name as string) || user?.email || '';
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      await el.requestFullscreen?.();
+    } else {
+      await document.exitFullscreen?.();
+    }
+  };
 
   return (
     <div className="bg-brand-bg text-brand-ivory">
       <Seo
-        title="BENNYZ Game — Play & Unlock Drops"
-        description="The upcoming interactive BENNYZ experience. Coming soon — play, compete on the verified board, and unlock exclusive drop rewards."
+        title="BENNYZ: THE RUN — Play & Unlock Drops"
+        description="Play BENNYZ: THE RUN directly in your browser. Collect letters, trigger Reality Shifts, compete on the live leaderboard, and unlock drop rewards."
       />
 
       {/* Editorial Header */}
@@ -50,15 +71,15 @@ export const Game: React.FC = () => {
           <BotanicalClockFiligree className="w-full h-full" />
         </div>
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center space-y-5">
-          <OrnateDivider label="BENNYZ Arcade · Coming Soon" />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center space-y-5">
+          <OrnateDivider label="BENNYZ Arcade · Season 01 Live" />
 
           <h1 className="font-display text-4xl sm:text-6xl font-semibold text-brand-ivory tracking-tight">
-            The BENNYZ Game
+            BENNYZ: THE RUN
           </h1>
 
           <p className="text-xs sm:text-sm text-brand-muted max-w-xl mx-auto leading-relaxed">
-            An interactive world built around <span className="text-brand-ivory">Wear The Vibes</span>. We are integrating the playable build next — explore the arena below or sign in to be ready when Season 01 opens.
+            An interactive endless runner built around <span className="text-brand-ivory">Wear The Vibes</span>. Equip your tee, collect letters across Mumbai streets to trigger Reality Shifts, and climb the live leaderboard.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -81,39 +102,51 @@ export const Game: React.FC = () => {
         </div>
       </section>
 
-      {/* Integration-Ready Game Stage Placeholder */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
-        <ArchCard className="p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+      {/* Live Game Stage */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+        <ArchCard className="p-3 sm:p-5 lg:p-6 relative overflow-hidden">
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(182,154,104,0.08)_0%,rgba(7,24,15,0.2)_65%)]"
-          />
-
-          <div
+            ref={stageRef}
             id="bennyz-game-stage"
-            className="relative z-10 min-h-[300px] sm:min-h-[380px] border border-dashed border-brand-gold/40 rounded-lg bg-brand-bg/75 flex flex-col items-center justify-center text-center px-6 py-12 space-y-5"
+            className="relative z-10 flex flex-col border border-brand-gold/35 rounded-lg bg-[#040d08] overflow-hidden shadow-2xl"
           >
-            <div className="w-14 h-14 rounded-full border border-brand-gold/45 bg-brand-card flex items-center justify-center text-brand-gold">
-              <Gamepad2 className="w-6 h-6 stroke-[1.5]" />
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-brand-card/90 border-b border-brand-gold/25">
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold">
+                <FourPointStar className="w-2.5 h-2.5" />
+                <span>Season 01 · Live Interactive Build</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReloadKey((k) => k + 1)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-brand-gold/30 text-[10px] font-mono uppercase tracking-[0.14em] text-brand-ivory hover:bg-brand-gold/15 transition-colors"
+                  title="Reload game"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reload</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-brand-gold/30 text-[10px] font-mono uppercase tracking-[0.14em] text-brand-ivory hover:bg-brand-gold/15 transition-colors"
+                  title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                >
+                  {isFullscreen ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+                  <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-2 max-w-md">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold px-3 py-1 rounded-full border border-brand-gold/30 bg-brand-card">
-                <Lock className="w-3 h-3" />
-                <span>In Development · Integration Slot Ready</span>
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brand-ivory pt-2">
-                Playable Experience Launching Soon
-              </h2>
-              <p className="text-xs text-brand-muted leading-relaxed">
-                This stage is reserved for the live BENNYZ interactive game module. Once integrated, you will be able to launch runs here, record verified scores, and claim Shopify drop rewards.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold/80 pt-1">
-              <FourPointStar className="w-2.5 h-2.5" />
-              <span>Season 01 · Mumbai</span>
-              <FourPointStar className="w-2.5 h-2.5" />
+            <div className={isFullscreen ? 'w-full flex-1 bg-black' : 'w-full h-[600px] sm:h-[680px] lg:h-[740px] bg-black'}>
+              <iframe
+                key={reloadKey}
+                src="/game-app/index.html"
+                title="BENNYZ: THE RUN"
+                className="w-full h-full border-0 block"
+                allow="autoplay; fullscreen"
+                allowFullScreen
+              />
             </div>
           </div>
         </ArchCard>
