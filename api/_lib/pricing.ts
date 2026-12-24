@@ -14,7 +14,7 @@ const MAX_LINES = 10;
 const MAX_QTY_PER_LINE = 10;
 const MAX_TOTAL_QTY = 20;
 const VALID_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
-const FREE_SHIPPING_THRESHOLD_INR = 1999;
+const FREE_SHIPPING_THRESHOLD_INR = 1998;
 const STANDARD_SHIPPING_FEE_INR = 99;
 
 const PROMO_CODES: Record<string, number> = {

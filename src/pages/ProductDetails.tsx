@@ -665,7 +665,7 @@ export const ProductDetails: React.FC = () => {
               {activeAccordion === 'shipping' && (
                 <div className="mt-3 space-y-2 text-brand-muted leading-relaxed text-[11px]">
                   <p>
-                    • Shipping across India. Complimentary standard shipping on orders of ₹1,999 or more (₹99 below ₹1,999).
+                    • Shipping across India. Complimentary standard shipping on orders of ₹1,998 or more (₹99 below ₹1,998).
                   </p>
                   <p>
                     • Review our{' '}

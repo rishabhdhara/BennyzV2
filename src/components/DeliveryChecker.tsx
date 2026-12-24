@@ -1,23 +1,53 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, CheckCircle, AlertCircle } from 'lucide-react';
-import { checkIndianPinCode, PinCodeResult } from '../utils/formatters';
+import { BRAND_CONFIG } from '../data/siteConfig';
+import { fetchIndianPinCode, formatPrice, PinCodeResult } from '../utils/formatters';
 
 export const DeliveryChecker: React.FC = () => {
   const [pinCode, setPinCode] = useState('');
   const [result, setResult] = useState<PinCodeResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const latestPinRef = useRef('');
+
+  const runLookup = async (pin: string) => {
+    const clean = pin.trim();
+    if (clean.length !== 6) return;
+    latestPinRef.current = clean;
+    setLoading(true);
+    try {
+      const res = await fetchIndianPinCode(clean);
+      if (latestPinRef.current === clean) {
+        setResult(res);
+      }
+    } finally {
+      if (latestPinRef.current === clean) {
+        setLoading(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (pinCode.length === 6) {
+      void runLookup(pinCode);
+    }
+  }, [pinCode]);
 
   const handleCheck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!pinCode.trim()) return;
-
-    setLoading(true);
-    setTimeout(() => {
-      const res = checkIndianPinCode(pinCode);
-      setResult(res);
-      setLoading(false);
-    }, 200);
+    void runLookup(pinCode);
   };
+
+  const formattedPlace = result?.valid
+    ? [
+        result.area && result.city && result.area.toLowerCase() !== result.city.toLowerCase()
+          ? `${result.area}, ${result.city}`
+          : result.city || result.area,
+        result.state,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : '';
 
   return (
     <div className="border border-brand-gold/30 bg-brand-card rounded-lg p-4 space-y-3">
@@ -34,9 +64,13 @@ export const DeliveryChecker: React.FC = () => {
           maxLength={6}
           value={pinCode}
           onChange={(e) => {
-            const val = e.target.value.replace(/\D/g, '');
+            const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+            latestPinRef.current = val;
             setPinCode(val);
-            if (result) setResult(null);
+            if (val.length < 6) {
+              setResult(null);
+              setLoading(false);
+            }
           }}
           placeholder="Enter 6-digit PIN code"
           aria-label="6-digit Indian PIN code"
@@ -64,10 +98,10 @@ export const DeliveryChecker: React.FC = () => {
               <CheckCircle className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <p className="font-medium">
-                  Serviceable: {result.city}, {result.state}
+                  Serviceable: {formattedPlace}
                 </p>
                 <p className="text-[11px] text-brand-muted">
-                  {result.deliveryDays} · Free shipping over ₹1,999
+                  {result.deliveryDays} · Free shipping on {formatPrice(BRAND_CONFIG.freeShippingThreshold)}+
                 </p>
               </div>
             </>

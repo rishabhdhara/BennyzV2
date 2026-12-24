@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useCommerce } from '../context/CommerceContext';
-import { formatPrice, checkIndianPinCode } from '../utils/formatters';
+import { formatPrice, fetchIndianPinCode } from '../utils/formatters';
 import { loadRazorpayScript, RazorpaySuccessResponse } from '../utils/razorpay';
 import { PaymentMethod, ShippingAddress } from '../types';
 import { Seo } from '../components/Seo';
@@ -144,20 +144,32 @@ export const Checkout: React.FC = () => {
   const taxableAmount = Number((total / (1 + gstRatePercent / 100)).toFixed(2));
   const taxAmount = Number((total - taxableAmount).toFixed(2));
 
+  const latestPinRef = useRef('');
+
   const handlePinChange = (pin: string) => {
     const val = pin.replace(/\D/g, '').slice(0, 6);
+    latestPinRef.current = val;
     setAddress((prev) => ({ ...prev, pinCode: val }));
 
     if (val.length === 6) {
-      const res = checkIndianPinCode(val);
-      if (res.valid) {
-        setPinFeedback(`${res.city}, ${res.state} — ${res.deliveryDays}`);
-        if (res.city && !address.city) {
-          setAddress((prev) => ({ ...prev, city: res.city || prev.city }));
+      setPinFeedback('Looking up PIN code location...');
+      void fetchIndianPinCode(val).then((res) => {
+        if (latestPinRef.current !== val) return;
+        if (res.valid) {
+          const areaCity =
+            res.area && res.city && res.area.toLowerCase() !== res.city.toLowerCase()
+              ? `${res.area}, ${res.city}`
+              : res.city || res.area || '';
+          setPinFeedback(`${areaCity}, ${res.state} — ${res.deliveryDays}`);
+          setAddress((prev) => ({
+            ...prev,
+            city: res.city || prev.city,
+            state: res.state || prev.state,
+          }));
+        } else {
+          setPinFeedback(res.message || 'Invalid 6-digit PIN code');
         }
-      } else {
-        setPinFeedback('Invalid 6-digit PIN code');
-      }
+      });
     } else {
       setPinFeedback(null);
     }

@@ -3,10 +3,24 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { BennyzLogo, BennyzMonogram } from '../components/BennyzLogo';
 import { OrnateDivider } from '../components/BrandOrnaments';
+import { useCommerce } from '../context/CommerceContext';
 import { BRAND_CONFIG } from '../data/siteConfig';
 import { Seo } from '../components/Seo';
 
 export const About: React.FC = () => {
+  const { products } = useCommerce();
+  const featuredProduct =
+    products.find((p) => p.collection === 'PREMIUM') || products[0];
+  const showcaseImage =
+    featuredProduct?.images.back?.src
+      ? featuredProduct.images.back
+      : featuredProduct?.images.front || {
+          src: '/images/products/time-moves-forest-back.webp',
+          width: 1024,
+          height: 1536,
+          alt: 'TIMELESS Bottle Green Oversized T-Shirt back artwork',
+        };
+
   return (
     <div className="pb-20">
       <Seo
@@ -39,12 +53,12 @@ export const About: React.FC = () => {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] border border-brand-gold/35 rounded-xl overflow-hidden bg-brand-bg">
+            <div className="aspect-[3/4] max-w-md mx-auto border border-brand-gold/35 rounded-xl overflow-hidden bg-brand-bg shadow-xl">
               <img
-                src="/images/products/time-moves-forest-back.webp"
-                alt="Time Moves Forest Green Tee back artwork"
-                width={656}
-                height={715}
+                src={showcaseImage.src}
+                alt={showcaseImage.alt}
+                width={showcaseImage.width}
+                height={showcaseImage.height}
                 loading="eager"
                 decoding="async"
                 className="w-full h-full object-cover object-center"

@@ -10,7 +10,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Where does BENNYZ ship?',
-    a: 'We currently offer shipping across India. Orders of ₹1,999 or more qualify for complimentary standard shipping; orders below ₹1,999 carry a ₹99 shipping fee.',
+    a: 'We currently offer shipping across India. Orders of ₹1,998 or more qualify for complimentary standard shipping; orders below ₹1,998 carry a ₹99 shipping fee.',
   },
   {
     q: 'What payment methods are accepted?',

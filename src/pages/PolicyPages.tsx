@@ -56,7 +56,7 @@ export const ShippingPolicy: React.FC = () => (
         2. Shipping Fees
       </h2>
       <p>
-        Orders totaling ₹1,999 or more qualify for complimentary standard shipping across India. Orders under ₹1,999 carry a standard ₹99 shipping fee.
+        Orders totaling ₹1,998 or more qualify for complimentary standard shipping across India. Orders under ₹1,998 carry a standard ₹99 shipping fee.
       </p>
     </div>
     <div className="space-y-2">

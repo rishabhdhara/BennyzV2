@@ -4,7 +4,7 @@ import { LogOut, Package, User as UserIcon, CheckCircle2, ArrowRight, FileText }
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { fetchShopifyCustomerOrders } from '../services/shopify/customerAuth';
-import { formatPrice } from '../utils/formatters';
+import { fetchIndianPinCode, formatPrice } from '../utils/formatters';
 import { Seo } from '../components/Seo';
 
 interface OrderItemRecord {
@@ -261,7 +261,18 @@ export const Account: React.FC = () => {
                   type="text"
                   maxLength={6}
                   value={pinCode}
-                  onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                    setPinCode(val);
+                    if (val.length === 6) {
+                      void fetchIndianPinCode(val).then((res) => {
+                        if (res.valid) {
+                          if (res.city) setCity(res.city);
+                          if (res.state) setStateName(res.state);
+                        }
+                      });
+                    }
+                  }}
                   className="w-full bg-brand-bg border border-brand-gold/30 rounded px-3 py-2 text-xs font-mono text-brand-ivory focus:outline-none focus:border-brand-gold"
                 />
               </div>

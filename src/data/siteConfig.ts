@@ -49,7 +49,7 @@ export const BRAND_CONFIG = {
   supportEmail: 'bennyzclothing@gmail.com',
   supportHours: 'Monday – Saturday, 10:00 AM – 6:30 PM IST', // [confirm with brand]
   currencySymbol: '₹',
-  freeShippingThreshold: 1999,
+  freeShippingThreshold: 1998,
   standardShippingFee: 99,
   // Social icons are rendered ONLY when verified URLs are added here.
   instagramHandle: '',

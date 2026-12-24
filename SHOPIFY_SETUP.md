@@ -6,7 +6,7 @@ This storefront includes a dormant Shopify Storefront API integration (`src/serv
 
 ## 1. Create the Shopify Store & Currency
 1. Create a Shopify store (e.g. `bennyz-india.myshopify.com`) and set Store Currency to **INR (₹)** in **Settings → Store details**.
-2. Configure India shipping rates (e.g., Free shipping ₹1,999+, ₹99 standard below ₹1,999) in **Settings → Shipping and delivery**.
+2. Configure India shipping rates (e.g., Free shipping ₹1,998+, ₹99 standard below ₹1,998) in **Settings → Shipping and delivery**.
 
 ## 2. Create the 4 Products & Variants
 In **Shopify Admin → Products**, add the four products using the exact handles and images from `public/images/products/`:
