@@ -31,6 +31,7 @@ export interface ShopifyProductNode {
   handle: string;
   title: string;
   description: string;
+  descriptionHtml?: string;
   productType: string;
   tags: string[];
   collections?: {

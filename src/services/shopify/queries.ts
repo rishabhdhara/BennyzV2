@@ -87,6 +87,7 @@ const PRODUCT_FRAGMENT = `
     handle
     title
     description
+    descriptionHtml
     productType
     tags
     collections(first: 4) {

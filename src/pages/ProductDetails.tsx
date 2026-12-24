@@ -9,6 +9,7 @@ import { SizeChartModal } from '../components/SizeChartModal';
 import { DeliveryChecker } from '../components/DeliveryChecker';
 import { ProductCard } from '../components/ProductCard';
 import { BennyzMonogram } from '../components/BennyzLogo';
+import { parseProductDescription } from '../utils/productCopy';
 import { NotFound } from './NotFound';
 import { Ruler, ChevronRight, ChevronLeft, ChevronDown, ZoomIn, X } from 'lucide-react';
 import { Seo } from '../components/Seo';
@@ -43,6 +44,11 @@ export const ProductDetails: React.FC = () => {
     });
     return items;
   }, [product]);
+
+  const parsedDescription = useMemo(
+    () => (product ? parseProductDescription(product.description, product.descriptionHtml) : null),
+    [product]
+  );
 
   const [selectedColor, setSelectedColor] = useState<ProductColor | null>(
     product ? product.defaultColor : null
@@ -470,9 +476,107 @@ export const ProductDetails: React.FC = () => {
             </button>
           </div>
 
-          <div className="pt-2 space-y-2 text-xs sm:text-sm text-brand-muted leading-relaxed">
-            <p>{product.description}</p>
-          </div>
+          {/* Formatted Description, Product Details & Features */}
+          {parsedDescription && (
+            <div className="pt-2 space-y-5 border-t border-brand-border">
+              {parsedDescription.introParagraphs.length > 0 && (
+                <div className="space-y-2.5 text-xs sm:text-sm text-brand-muted leading-relaxed">
+                  {parsedDescription.introParagraphs.map((para, idx) => (
+                    <p
+                      key={idx}
+                      className={
+                        idx === 0 && para.length <= 75
+                          ? 'font-display text-base sm:text-lg italic text-brand-ivory'
+                          : undefined
+                      }
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {parsedDescription.details.length > 0 && (
+                <div className="p-4 bg-brand-card/70 border border-brand-gold/25 rounded-lg space-y-3">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold block">
+                    Product Details
+                  </span>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                    {parsedDescription.details.map((row) => (
+                      <div
+                        key={row.label}
+                        className={/^design$/i.test(row.label) ? 'col-span-2' : undefined}
+                      >
+                        <dt className="text-[10px] font-mono uppercase tracking-[0.12em] text-brand-muted">
+                          {row.label}
+                        </dt>
+                        <dd className="text-brand-ivory font-medium mt-0.5">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+
+              {parsedDescription.features.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold block">
+                    Features
+                  </span>
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-brand-muted">
+                    {parsedDescription.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-brand-gold mt-1 text-[10px]">◆</span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {parsedDescription.closingLine && (
+                <p className="font-display text-sm sm:text-base italic text-brand-gold">
+                  {parsedDescription.closingLine}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Editorial Product Story (before BENNYZ Garment Mark) */}
+          {product.story && (
+            <div className="p-5 bg-brand-card/85 border border-brand-gold/35 rounded-xl space-y-3.5">
+              <div className="space-y-1 border-b border-brand-gold/20 pb-3">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gold block">
+                  {product.story.title}
+                </span>
+                {product.story.quote && (
+                  <p className="font-display text-lg sm:text-xl italic text-brand-ivory">
+                    {product.story.quote}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2.5 text-xs sm:text-sm text-brand-muted leading-relaxed">
+                {product.story.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
+
+              {(product.story.tagline || product.story.footer) && (
+                <div className="pt-2 border-t border-brand-gold/20 space-y-1">
+                  {product.story.tagline && (
+                    <p className="font-display text-sm italic text-brand-ivory">
+                      {product.story.tagline}
+                    </p>
+                  )}
+                  {product.story.footer && (
+                    <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-brand-gold">
+                      {product.story.footer}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Woven Crest Detail */}
           <div className="p-4 bg-brand-card border border-brand-gold/30 rounded-lg flex items-center justify-between gap-4">

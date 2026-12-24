@@ -1,5 +1,6 @@
 import { CollectionCardMeta, CollectionKey, LookbookLook, Product, ProductImageAsset } from '../types';
 import { CATALOG_CONFIG } from './catalog.config';
+import { getProductStory } from './productStories';
 import { SPEC_PLACEHOLDERS } from './siteConfig';
 
 export const PRODUCTS: Product[] = CATALOG_CONFIG.map((item) => ({
@@ -11,6 +12,7 @@ export const PRODUCTS: Product[] = CATALOG_CONFIG.map((item) => ({
   price: item.priceInr,
   priceConfirmed: item.priceConfirmed,
   description: item.description,
+  story: getProductStory(item.slug, item.name, item.collection),
   artworkNotes: item.artworkNotes,
   fitNotes: item.fitNotes,
   collection: item.collection,

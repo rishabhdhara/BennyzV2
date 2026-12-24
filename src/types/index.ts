@@ -33,6 +33,14 @@ export interface ProductImages {
   details: ProductImageAsset[];
 }
 
+export interface ProductStory {
+  title: string;
+  quote?: string;
+  paragraphs: string[];
+  tagline?: string;
+  footer?: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -42,6 +50,8 @@ export interface Product {
   price: number;
   priceConfirmed: boolean;
   description: string;
+  descriptionHtml?: string;
+  story?: ProductStory;
   artworkNotes: string;
   fitNotes: string;
   collection: CollectionKey;

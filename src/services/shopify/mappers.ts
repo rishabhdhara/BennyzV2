@@ -1,4 +1,6 @@
 import { SPEC_PLACEHOLDERS } from '../../data/siteConfig';
+import { getProductStory } from '../../data/productStories';
+import { parseProductDescription } from '../../utils/productCopy';
 import {
   CartItem,
   CollectionKey,
@@ -154,6 +156,13 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
   const hasNewTag = node.tags.some((t) => t.toLowerCase() === 'new' || t.toLowerCase() === 'new arrival');
   const hasBestsellerTag = node.tags.some((t) => t.toLowerCase() === 'bestseller');
 
+  const cleanedDescription = node.description.replace(/^Description\s+/i, '').trim();
+  const parsedCopy = parseProductDescription(cleanedDescription, node.descriptionHtml);
+  const designSpec = parsedCopy.details.find((d) => /^design$/i.test(d.label));
+  const artworkSummary = designSpec
+    ? `${designSpec.value}${parsedCopy.features.length > 0 ? ` · ${parsedCopy.features.join(' · ')}` : ''}`
+    : cleanedDescription;
+
   return {
     id: node.id,
     slug: node.handle,
@@ -162,8 +171,10 @@ export function mapShopifyProductToProduct(node: ShopifyProductNode): Product {
     tagline: cleanTagline(node.description, `${collection} Collection`),
     price: Math.round(firstPrice),
     priceConfirmed: true,
-    description: node.description.replace(/^Description\s+/i, '').trim(),
-    artworkNotes: node.description.replace(/^Description\s+/i, '').trim(),
+    description: cleanedDescription,
+    descriptionHtml: node.descriptionHtml,
+    story: getProductStory(node.handle, node.title, collection),
+    artworkNotes: artworkSummary,
     fitNotes: '[confirm with brand]',
     collection,
     collectionTagline: collection,
