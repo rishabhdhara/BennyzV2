@@ -21,6 +21,10 @@ export const headerValue = (req: ApiRequest, name: string): string => {
 };
 
 export const getClientIp = (req: ApiRequest): string => {
+  const vercelIp = headerValue(req, 'x-vercel-forwarded-for').split(',')[0]?.trim();
+  if (vercelIp) return vercelIp;
+  const realIp = headerValue(req, 'x-real-ip').trim();
+  if (realIp) return realIp;
   const fwd = headerValue(req, 'x-forwarded-for').split(',')[0]?.trim();
   return fwd || req.socket?.remoteAddress || 'unknown';
 };

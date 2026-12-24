@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { X, Trash2, ShoppingBag, ArrowRight, Check, Tag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useCommerce } from '../context/CommerceContext';
-import { formatPrice } from '../utils/formatters';
+import { formatPrice, isSafeShopifyCheckoutUrl } from '../utils/formatters';
 import { ProductSize, STANDARD_SIZES } from '../types';
 
 export const CartDrawer: React.FC = () => {
@@ -45,7 +45,7 @@ export const CartDrawer: React.FC = () => {
 
   const handleCheckoutClick = () => {
     setIsCartDrawerOpen(false);
-    if (checkoutUrl) {
+    if (checkoutUrl && isSafeShopifyCheckoutUrl(checkoutUrl)) {
       window.location.assign(checkoutUrl);
       return;
     }

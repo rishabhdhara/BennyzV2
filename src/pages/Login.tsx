@@ -4,13 +4,14 @@ import { ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BennyzLogo } from '../components/BennyzLogo';
 import { GoogleAuthButton, SupabaseConfigNotice } from '../components/AuthShared';
+import { sanitizeRedirectPath } from '../utils/formatters';
 import { Seo } from '../components/Seo';
 
 export const Login: React.FC = () => {
   const { user, authProvider, isAuthConfigured, signIn, signInWithGoogle, sendPasswordReset } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirectPath = searchParams.get('redirect') || '/account';
+  const redirectPath = sanitizeRedirectPath(searchParams.get('redirect'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

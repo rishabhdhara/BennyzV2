@@ -1,3 +1,46 @@
+export const sanitizeRedirectPath = (
+  raw: string | null | undefined,
+  fallback = '/account'
+): string => {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    /[\r\n]/.test(trimmed)
+  ) {
+    return fallback;
+  }
+  return trimmed;
+};
+
+export const isSafeShopifyCheckoutUrl = (raw: string | null | undefined): boolean => {
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    const configuredStore = ((import.meta.env.VITE_SHOPIFY_STORE_DOMAIN as string | undefined) || '')
+      .trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
+    return (
+      host === configuredStore ||
+      host === 'myshopify.com' ||
+      host.endsWith('.myshopify.com') ||
+      host === 'shopify.com' ||
+      host.endsWith('.shopify.com') ||
+      host === 'shop.app' ||
+      host.endsWith('.shop.app') ||
+      (typeof window !== 'undefined' && host === window.location.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+};
+
 export const formatPrice = (amount: number): string => {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

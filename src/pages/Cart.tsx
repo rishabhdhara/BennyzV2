@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCommerce } from '../context/CommerceContext';
-import { formatPrice } from '../utils/formatters';
+import { formatPrice, isSafeShopifyCheckoutUrl } from '../utils/formatters';
 import { ProductSize, STANDARD_SIZES } from '../types';
 import { ShoppingBag, ArrowRight, Check, Tag } from 'lucide-react';
 import { Seo } from '../components/Seo';
@@ -289,7 +289,7 @@ export const Cart: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                if (checkoutUrl) {
+                if (checkoutUrl && isSafeShopifyCheckoutUrl(checkoutUrl)) {
                   window.location.assign(checkoutUrl);
                 } else {
                   navigate('/checkout');

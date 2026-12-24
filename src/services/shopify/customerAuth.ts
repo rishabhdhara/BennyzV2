@@ -1,4 +1,5 @@
 import type { ShippingAddress } from '../../types';
+import { sanitizeRedirectPath } from '../../utils/formatters';
 
 const PKCE_STORAGE_KEY = 'bennyz_shopify_pkce_state_v1';
 const SESSION_STORAGE_KEY = 'bennyz_shopify_customer_session_v1';
@@ -255,7 +256,7 @@ export async function startShopifyCustomerLogin(redirectTo = '/account'): Promis
     codeVerifier,
     state,
     nonce,
-    redirectTo: redirectTo && redirectTo.startsWith('/') ? redirectTo : '/account',
+    redirectTo: sanitizeRedirectPath(redirectTo),
     redirectUri,
     storeDomain: cfg.storeDomain,
     clientId: cfg.clientId,
