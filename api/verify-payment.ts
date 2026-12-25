@@ -1,7 +1,7 @@
-import { verifyRazorpaySignature } from './_lib/pricing';
-import { fetchRazorpayPayment } from './_lib/razorpay';
-import { finalizeIntent } from './_lib/finalize';
-import { ApiRequest, ApiResponse, getClientIp, rateLimit, cleanText } from './_lib/security';
+import { verifyRazorpaySignature } from './_lib/pricing.js';
+import { fetchRazorpayPayment } from './_lib/razorpay.js';
+import { finalizeIntent } from './_lib/finalize.js';
+import { ApiRequest, ApiResponse, getClientIp, rateLimit, cleanText } from './_lib/security.js';
 
 /**
  * The browser only sends the three Razorpay identifiers. Items, prices, address

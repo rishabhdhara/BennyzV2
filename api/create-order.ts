@@ -1,6 +1,6 @@
-import { calculateServerOrderTotals } from './_lib/pricing';
-import { createRazorpayOrder, razorpayConfigured } from './_lib/razorpay';
-import { supabaseAdmin, resolveUserIdFromAuthHeader } from './_lib/supabaseAdmin';
+import { calculateServerOrderTotals } from './_lib/pricing.js';
+import { createRazorpayOrder, razorpayConfigured } from './_lib/razorpay.js';
+import { supabaseAdmin, resolveUserIdFromAuthHeader } from './_lib/supabaseAdmin.js';
 import {
   ApiRequest,
   ApiResponse,
@@ -10,7 +10,7 @@ import {
   validateAddress,
   isGstin,
   cleanText,
-} from './_lib/security';
+} from './_lib/security.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });

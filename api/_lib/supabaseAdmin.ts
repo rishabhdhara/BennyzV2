@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { CalculatedOrderTotals } from './pricing';
+import type { CalculatedOrderTotals } from './pricing.js';
 
 // Server config comes ONLY from environment variables (no hardcoded project URL).
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';

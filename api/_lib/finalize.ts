@@ -1,7 +1,7 @@
-import { supabaseAdmin, persistConfirmedOrder, findOrderBy, PersistResult } from './supabaseAdmin';
-import { generateInvoiceNumber, CalculatedOrderTotals } from './pricing';
-import { newOrderNumber } from './security';
-import type { RazorpayPayment } from './razorpay';
+import { supabaseAdmin, persistConfirmedOrder, findOrderBy, PersistResult } from './supabaseAdmin.js';
+import { generateInvoiceNumber, CalculatedOrderTotals } from './pricing.js';
+import { newOrderNumber } from './security.js';
+import type { RazorpayPayment } from './razorpay.js';
 
 /**
  * Turn a server-stored payment intent into a confirmed order, exactly once.

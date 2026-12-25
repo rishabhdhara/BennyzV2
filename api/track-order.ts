@@ -1,5 +1,5 @@
-import { resolveUserIdFromAuthHeader, supabaseAdmin } from './_lib/supabaseAdmin';
-import { ApiRequest, ApiResponse, getClientIp, headerValue, rateLimit, cleanText, maskName } from './_lib/security';
+import { resolveUserIdFromAuthHeader, supabaseAdmin } from './_lib/supabaseAdmin.js';
+import { ApiRequest, ApiResponse, getClientIp, headerValue, rateLimit, cleanText, maskName } from './_lib/security.js';
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v || '').trim();
 const NOT_FOUND = 'We could not find an order matching those details.';

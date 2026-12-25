@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { CATALOG_PRICES_INR } from './pricing.generated';
+import { CATALOG_PRICES_INR } from './pricing.generated.js';
 
 export { CATALOG_PRICES_INR };
 

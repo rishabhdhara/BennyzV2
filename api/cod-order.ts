@@ -1,5 +1,5 @@
-import { calculateServerOrderTotals, generateInvoiceNumber } from './_lib/pricing';
-import { persistConfirmedOrder, findOrderBy, resolveUserIdFromAuthHeader, supabaseAdmin } from './_lib/supabaseAdmin';
+import { calculateServerOrderTotals, generateInvoiceNumber } from './_lib/pricing.js';
+import { persistConfirmedOrder, findOrderBy, resolveUserIdFromAuthHeader, supabaseAdmin } from './_lib/supabaseAdmin.js';
 import {
   ApiRequest,
   ApiResponse,
@@ -11,7 +11,7 @@ import {
   cleanText,
   newOrderNumber,
   sha256,
-} from './_lib/security';
+} from './_lib/security.js';
 
 const COD_MAX_TOTAL_INR = Number(process.env.COD_MAX_TOTAL_INR || 5000);
 

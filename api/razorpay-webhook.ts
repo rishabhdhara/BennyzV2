@@ -1,7 +1,7 @@
-import { verifyRazorpayWebhookSignature } from './_lib/pricing';
-import { supabaseAdmin } from './_lib/supabaseAdmin';
-import { finalizeIntent } from './_lib/finalize';
-import { ApiRequest, ApiResponse, headerValue, readRawBody } from './_lib/security';
+import { verifyRazorpayWebhookSignature } from './_lib/pricing.js';
+import { supabaseAdmin } from './_lib/supabaseAdmin.js';
+import { finalizeIntent } from './_lib/finalize.js';
+import { ApiRequest, ApiResponse, headerValue, readRawBody } from './_lib/security.js';
 
 // Vercel: disable body parsing so the signature is verified on the EXACT raw bytes.
 export const config = { api: { bodyParser: false } };

@@ -1,5 +1,5 @@
-import { supabaseAdmin, resolveUserIdFromAuthHeader, OrderStatusEvent } from './_lib/supabaseAdmin';
-import { ApiRequest, ApiResponse, headerValue, rateLimit, getClientIp, cleanText } from './_lib/security';
+import { supabaseAdmin, resolveUserIdFromAuthHeader, OrderStatusEvent } from './_lib/supabaseAdmin.js';
+import { ApiRequest, ApiResponse, headerValue, rateLimit, getClientIp, cleanText } from './_lib/security.js';
 
 /**
  * Admin access = a real Supabase login (Bearer JWT) whose user id exists in the

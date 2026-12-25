@@ -1,5 +1,5 @@
-import { supabaseAdmin } from './_lib/supabaseAdmin';
-import { ApiRequest, ApiResponse, cleanText, getClientIp, isEmail, rateLimit } from './_lib/security';
+import { supabaseAdmin } from './_lib/supabaseAdmin.js';
+import { ApiRequest, ApiResponse, cleanText, getClientIp, isEmail, rateLimit } from './_lib/security.js';
 
 /**
  * Newsletter signup endpoint.
