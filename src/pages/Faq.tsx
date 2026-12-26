@@ -17,6 +17,10 @@ const FAQ_ITEMS = [
     a: 'Cash on Delivery (subject to eligibility limits) is supported, alongside Razorpay online payments (UPI, cards, and net banking) when online checkout is active.',
   },
   {
+    q: 'Can I cancel an order I placed?',
+    a: 'Yes — before your order is dispatched, open My Account → Order History and click Request Cancellation on that order (or email bennyzclothing@gmail.com with your order number). Once shipped, return and size-exchange policies apply after delivery.',
+  },
+  {
     q: 'What is your return and exchange policy?',
     a: 'Unworn, unwashed tees with original tags and packaging intact are eligible for size exchanges or returns as outlined on our Returns and Refunds page.',
   },

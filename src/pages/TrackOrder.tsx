@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Package, Truck, CheckCircle2, FileText, ExternalLink, AlertCircle } from 'lucide-react';
+import { Package, Truck, CheckCircle2, FileText, ExternalLink, AlertCircle, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { formatPrice } from '../utils/formatters';
+import { formatPrice, isOrderCancellationEligible } from '../utils/formatters';
 import { Seo } from '../components/Seo';
 
 interface StatusEvent {
@@ -194,15 +194,28 @@ export const TrackOrder: React.FC = () => {
               </p>
             </div>
 
-            <Link
-              to={`/invoice/${encodeURIComponent(order.order_number)}${
-                contact ? `?contact=${encodeURIComponent(contact)}` : ''
-              }`}
-              className="bennyz-btn-outline py-2.5 px-4 text-xs"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>View Invoice</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {isOrderCancellationEligible(order.order_status) && (
+                <Link
+                  to={`/contact?topic=${encodeURIComponent('Order Cancellation')}&order=${encodeURIComponent(
+                    order.order_number
+                  )}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-rose-400/40 text-xs uppercase tracking-[0.12em] text-rose-300 hover:bg-rose-500/15 transition-colors"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  <span>Request Cancellation</span>
+                </Link>
+              )}
+              <Link
+                to={`/invoice/${encodeURIComponent(order.order_number)}${
+                  contact ? `?contact=${encodeURIComponent(contact)}` : ''
+                }`}
+                className="bennyz-btn-outline py-2.5 px-4 text-xs"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>View Invoice</span>
+              </Link>
+            </div>
           </div>
 
           {order.order_status !== 'cancelled' && (

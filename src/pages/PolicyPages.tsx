@@ -121,6 +121,17 @@ export const ReturnsPolicy: React.FC = () => (
         If you receive a defective or incorrect item, contact us promptly with photos of the product and outer packaging so we can assist you.
       </p>
     </div>
+    <div className="space-y-2">
+      <h2 className="text-xs font-mono uppercase tracking-[0.14em] font-semibold">
+        5. Order Cancellations
+      </h2>
+      <p>
+        Orders can be requested for cancellation prior to dispatch directly from your{' '}
+        <Link to="/account" className="underline">My Account</Link> page (Order History) or via{' '}
+        <Link to="/contact?topic=Order+Cancellation" className="underline">{BRAND_CONFIG.supportEmail}</Link>{' '}
+        with your order number. Once an order has shipped, cancellation is no longer available and return/exchange terms apply after delivery.
+      </p>
+    </div>
   </PolicyShell>
 );
 

@@ -1,14 +1,46 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, Clock, MapPin, ExternalLink } from 'lucide-react';
 import { BRAND_CONFIG } from '../data/siteConfig';
 import { Seo } from '../components/Seo';
 
+const VALID_TOPICS = new Set([
+  'Sizing & Fit',
+  'Order Support',
+  'Order Cancellation',
+  'Returns & Exchanges',
+  'General',
+]);
+
 export const Contact: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('Sizing & Fit');
   const [message, setMessage] = useState('');
   const [mailtoNotice, setMailtoNotice] = useState(false);
+
+  useEffect(() => {
+    const qTopic = searchParams.get('topic') || '';
+    const qOrder = (searchParams.get('order') || '').trim();
+    const qEmail = (searchParams.get('email') || '').trim();
+    const qName = (searchParams.get('name') || '').trim();
+
+    if (VALID_TOPICS.has(qTopic)) {
+      setTopic(qTopic);
+    }
+    if (qEmail) setEmail((prev) => prev || qEmail);
+    if (qName) setName((prev) => prev || qName);
+    if (qOrder) {
+      setMessage((prev) =>
+        prev
+          ? prev
+          : qTopic === 'Order Cancellation'
+          ? `Order Number: ${qOrder}\nReason: \n\nPlease cancel this order before dispatch.`
+          : `Order Number: ${qOrder}\n\n`
+      );
+    }
+  }, [searchParams]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,6 +180,7 @@ export const Contact: React.FC = () => {
               >
                 <option value="Sizing & Fit">Sizing &amp; Fit Question</option>
                 <option value="Order Support">Order Support</option>
+                <option value="Order Cancellation">Order Cancellation</option>
                 <option value="Returns & Exchanges">Returns &amp; Exchanges</option>
                 <option value="General">General Inquiry</option>
               </select>

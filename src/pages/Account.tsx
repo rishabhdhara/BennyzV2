@@ -1,11 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, Package, User as UserIcon, CheckCircle2, ArrowRight, FileText } from 'lucide-react';
+import { LogOut, Package, User as UserIcon, CheckCircle2, ArrowRight, FileText, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BRAND_CONFIG } from '../data/siteConfig';
 import { supabase } from '../lib/supabase';
 import { fetchShopifyCustomerOrders } from '../services/shopify/customerAuth';
-import { fetchIndianPinCode, formatPrice } from '../utils/formatters';
+import {
+  buildCancellationMailto,
+  fetchIndianPinCode,
+  formatPrice,
+  isOrderCancellationEligible,
+} from '../utils/formatters';
 import { Seo } from '../components/Seo';
+
+const CANCEL_REQUESTS_KEY = 'bennyz_cancel_requests_v1';
+const CANCELLATION_REASONS = [
+  'Ordered by mistake',
+  'Need to change size or colour',
+  'Incorrect delivery address',
+  'Expected delivery is too slow',
+  'Other',
+];
 
 interface OrderItemRecord {
   id: string;
@@ -43,6 +58,38 @@ export const Account: React.FC = () => {
 
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+
+  const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState<string>(CANCELLATION_REASONS[0]);
+  const [cancelNote, setCancelNote] = useState<string>('');
+  const [cancelRequested, setCancelRequested] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = window.localStorage.getItem(CANCEL_REQUESTS_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const handleSubmitCancellation = (orderNumber: string) => {
+    const next = { ...cancelRequested, [orderNumber]: true };
+    setCancelRequested(next);
+    try {
+      window.localStorage.setItem(CANCEL_REQUESTS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+    const mailtoUrl = buildCancellationMailto(
+      BRAND_CONFIG.supportEmail,
+      orderNumber,
+      cancelReason,
+      user?.email,
+      cancelNote
+    );
+    setCancelTargetId(null);
+    setCancelNote('');
+    window.location.href = mailtoUrl;
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -380,7 +427,7 @@ export const Account: React.FC = () => {
                     <span className="font-semibold text-brand-ivory">
                       Order Total: <span className="text-brand-gold">{formatPrice(order.total)}</span>
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       {authProvider !== 'shopify' && (
                         <>
                           <Link
@@ -398,8 +445,104 @@ export const Account: React.FC = () => {
                           </Link>
                         </>
                       )}
+
+                      {isOrderCancellationEligible(order.order_status) ? (
+                        cancelRequested[order.order_number] ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-amber-400/35 bg-amber-500/10 text-[10px] font-mono uppercase tracking-[0.12em] text-brand-gold">
+                            Cancellation Requested
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCancelTargetId((prev) => (prev === order.id ? null : order.id));
+                              setCancelReason(CANCELLATION_REASONS[0]);
+                              setCancelNote('');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-rose-400/40 text-[10px] font-mono uppercase tracking-[0.12em] text-rose-300 hover:bg-rose-500/15 transition-colors"
+                          >
+                            <XCircle className="w-3 h-3" />
+                            <span>Request Cancellation</span>
+                          </button>
+                        )
+                      ) : (
+                        <Link
+                          to="/returns-and-refunds"
+                          className="text-[11px] text-brand-muted underline hover:text-brand-gold"
+                        >
+                          Returns &amp; Refunds
+                        </Link>
+                      )}
                     </div>
                   </div>
+
+                  {cancelTargetId === order.id && (
+                    <div className="p-4 bg-brand-bg border border-rose-400/30 rounded-lg space-y-3 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-rose-300 font-semibold">
+                          Cancel Order {order.order_number}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCancelTargetId(null)}
+                          className="text-[11px] text-brand-muted hover:text-brand-ivory"
+                        >
+                          Close
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-mono uppercase tracking-[0.12em] text-brand-muted block">
+                          Reason
+                        </label>
+                        <select
+                          value={cancelReason}
+                          onChange={(e) => setCancelReason(e.target.value)}
+                          className="w-full bg-brand-card border border-brand-gold/30 rounded px-3 py-2 text-xs text-brand-ivory focus:outline-none focus:border-brand-gold"
+                        >
+                          {CANCELLATION_REASONS.map((r) => (
+                            <option key={r} value={r}>
+                              {r}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-mono uppercase tracking-[0.12em] text-brand-muted block">
+                          Note (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={200}
+                          value={cancelNote}
+                          onChange={(e) => setCancelNote(e.target.value)}
+                          placeholder="Any extra details for our support team..."
+                          className="w-full bg-brand-card border border-brand-gold/30 rounded px-3 py-2 text-xs text-brand-ivory placeholder-brand-muted/60 focus:outline-none focus:border-brand-gold"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleSubmitCancellation(order.order_number)}
+                          className="px-4 py-2 rounded bg-rose-500/90 hover:bg-rose-500 text-white text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors"
+                        >
+                          Send Cancellation Request
+                        </button>
+                        <Link
+                          to={`/contact?topic=${encodeURIComponent('Order Cancellation')}&order=${encodeURIComponent(
+                            order.order_number
+                          )}${user?.email ? `&email=${encodeURIComponent(user.email)}` : ''}${
+                            fullName ? `&name=${encodeURIComponent(fullName)}` : ''
+                          }`}
+                          className="px-3.5 py-2 rounded border border-brand-gold/35 text-[11px] text-brand-ivory hover:border-brand-gold transition-colors"
+                        >
+                          Open Contact Form
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -41,6 +41,31 @@ export const isSafeShopifyCheckoutUrl = (raw: string | null | undefined): boolea
   }
 };
 
+export const isOrderCancellationEligible = (orderStatus: string | null | undefined): boolean => {
+  const s = (orderStatus || '').trim().toLowerCase();
+  if (!s) return true;
+  return !['cancelled', 'canceled', 'delivered', 'fulfilled', 'shipped', 'out_for_delivery'].includes(s);
+};
+
+export const buildCancellationMailto = (
+  supportEmail: string,
+  orderNumber: string,
+  reason: string,
+  customerEmail?: string,
+  note?: string
+): string => {
+  const subject = encodeURIComponent(`[BENNYZ] Order Cancellation Request — ${orderNumber}`);
+  const lines = [
+    `Order Number: ${orderNumber}`,
+    customerEmail ? `Account Email: ${customerEmail}` : '',
+    `Reason: ${reason}`,
+    note?.trim() ? `Additional Details: ${note.trim()}` : '',
+    '',
+    'Please cancel this order prior to dispatch and confirm.',
+  ].filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== ''));
+  return `mailto:${supportEmail}?subject=${subject}&body=${encodeURIComponent(lines.join('\n'))}`;
+};
+
 export const formatPrice = (amount: number): string => {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
